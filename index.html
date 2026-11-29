@@ -5,175 +5,249 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용두동 사진관</title>
 <meta name="description" content="용두식탁의 디지털 네컷 영수증 사진관">
-<meta name="theme-color" content="#efe8dc">
+<meta name="theme-color" content="#e4e4e2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang:wght@700&family=Inter:wght@500;600&family=Courier+Prime:wght@400;700&family=Yellowtail&family=DotGothic16&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Gowun+Batang&family=Inter:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Pinyon+Script&family=Playfair+Display&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #efe8dc;
-    --ink: #1f1c19;
-    --muted: #7d7268;
-    --accent: #c8322e;
-    --card: #f7f2ea;
+    --ink: #141414;
+    --ink-2: #3a3a3a;
+    --ink-3: #4a4a4a;
+    --muted: #7a7a78;
+    --bg-top: #ededeb;
+    --bg-bottom: #d9d9d7;
+    --paper: #fbfbfa;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { min-height: 100%; }
+  html, body { height: 100%; }
   body {
-    background: var(--bg);
+    background: linear-gradient(var(--bg-top), var(--bg-bottom));
     color: var(--ink);
-    font-family: "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    display: flex; justify-content: center;
-    overflow-x: hidden;
+    font-family: "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    overflow: hidden;
+    display: flex; align-items: flex-start; justify-content: center;
   }
-  .app { width: 100%; max-width: 480px; min-height: 100vh; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
-  .screen { display: none; flex: 1; flex-direction: column; }
-  .screen.on { display: flex; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
-  /* 시작 화면 */
-  .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
-  .hero .logo { font-family: "Yellowtail", cursive; color: var(--accent); font-size: 52px; line-height: 1; }
-  .hero .sub { color: var(--accent); font-family: "Nanum Gothic Coding", monospace; font-weight: 700; letter-spacing: .4em; }
-  .hero h1 { font-family: "Gowun Batang", serif; font-size: 36px; line-height: 1.25; margin-top: 8px; }
-  .hero p { color: var(--muted); line-height: 1.6; }
-  .mini-receipt { width: 92px; background: var(--card); padding: 10px 9px 14px; box-shadow: 0 6px 16px rgba(0,0,0,.15); transform: rotate(-5deg); display: grid; gap: 5px; margin-bottom: 6px; }
-  .mini-receipt i { display: block; height: 4px; background: var(--ink); opacity: .7; }
-  .mini-receipt b { display: block; aspect-ratio: 4/3; background: #4a4541; }
-  .mini-receipt i.r { background: var(--accent); opacity: 1; width: 60%; margin: 0 auto; }
+  /* 피그마 프레임(390×844)을 화면 크기에 맞춰 통째로 축소/확대 */
+  .stage { position: relative; width: 390px; height: 844px; flex: none; transform-origin: top center; }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+  .abs { position: absolute; }
+  .nowrap { white-space: nowrap; }
 
-  .btn { appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 17px; padding: 16px 22px; cursor: pointer; width: 100%; }
-  .btn.primary { background: var(--accent); color: #fff; }
-  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
-  .btn:disabled { opacity: .4; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* 제목 */
+  .script { font-family: "Pinyon Script", cursive; font-size: 46px; line-height: 57px; color: var(--ink); }
+  .display { font-family: "Playfair Display", serif; font-size: 66px; line-height: 88px; color: var(--ink); left: 0; right: 0; text-align: center; }
+  .display.sm { font-size: 40px; line-height: 53px; }
+  .subtitle { font-family: "Gowun Batang", serif; font-size: 14px; line-height: 20px; color: var(--ink-2); left: 0; right: 0; text-align: center; }
 
-  /* 촬영 화면 */
-  .viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 14px; overflow: hidden; }
-  video { width: 100%; height: 100%; object-fit: cover; }
-  video.mirror { transform: scaleX(-1); }
-  .count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 110px; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.5); pointer-events: none; }
+  /* 영수증 프린터 */
+  .printer { left: 22px; width: 346px; height: 56px; z-index: 3; }
+  .printer .body { position: absolute; left: 0; top: 4px; width: 346px; height: 52px; border-radius: 8px; background: rgba(0,0,0,.12); filter: blur(3px); }
+  .printer .face { position: absolute; left: 0; top: 0; width: 346px; height: 50px; border-radius: 8px;
+    background: linear-gradient(#fdfdfd 0%, #e9e9e8 22%, #c9c9c8 62%, #9d9d9c 100%);
+    box-shadow: inset 0 -1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.12); }
+  .printer .shine { position: absolute; left: 2px; top: 2px; width: 342px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.95); }
+  .printer .slot { position: absolute; left: 26px; top: 27px; width: 294px; height: 4px; border-radius: 2px; background: #1b1b1b; }
+  .printer.busy { animation: buzz .08s infinite; }
+  @keyframes buzz { 50% { transform: translateY(.5px); } }
+
+  /* 프린터에서 나오는 종이 */
+  .paper-clip { left: 58px; width: 274px; overflow: hidden; z-index: 2; }
+  .paper { position: absolute; left: 0; top: 0; width: 274px; color: var(--ink);
+    background: linear-gradient(90deg, #f1f1ef 0%, #fdfdfc 35%, #fdfdfc 65%, #f1f1ef 100%);
+    -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 8px 8px repeat-x;
+            mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 8px 8px repeat-x; }
+  .paper::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 28px; background: linear-gradient(rgba(0,0,0,.13), rgba(0,0,0,0)); }
+  .paper .c { position: absolute; left: 0; right: 0; text-align: center; }
+  .paper .l { position: absolute; left: 18px; }
+  .paper .r { position: absolute; right: 18px; text-align: right; }
+  .t-brand { font-family: Inter, sans-serif; font-weight: 700; font-size: 16px; line-height: 19px; }
+  .t-meta { font-family: "Space Mono", monospace; font-size: 8px; line-height: 12px; color: var(--muted); }
+  .t-head { font-family: "Space Mono", monospace; font-weight: 700; font-size: 12px; line-height: 18px; }
+  .t-item { font-family: Inter, "Noto Sans KR", sans-serif; font-size: 11px; line-height: 13px; }
+  .t-qty { font-family: "Space Mono", monospace; font-size: 10px; line-height: 15px; }
+  .t-small { font-family: "Space Mono", monospace; font-size: 9px; line-height: 13px; color: var(--muted); }
+  .t-quote { font-family: "Space Mono", monospace; font-style: italic; font-size: 8.5px; line-height: 13px; color: var(--ink-3); }
+  .t-thanks { font-family: Inter, sans-serif; font-weight: 700; font-size: 13px; line-height: 16px; }
+  .t-foot { font-family: Inter, "Noto Sans KR", sans-serif; font-size: 9px; line-height: 11px; color: var(--muted); }
+  .rule { position: absolute; left: 18px; width: 238px; height: 0; }
+  .rule.solid { border-top: 1.5px solid var(--ink); }
+  .rule.thin { border-top: 1px solid var(--ink); }
+  .rule.dots { border-top: 1px dotted #555; }
+  .barcode { position: absolute; display: block; }
+
+  /* 서명 */
+  .sign-pad { position: absolute; left: 18px; top: 170px; width: 238px; height: 150px; touch-action: none; cursor: crosshair; }
+  .sign-hint { position: absolute; left: 0; right: 0; top: 228px; text-align: center; font-family: "Gowun Batang", serif; font-size: 12px; color: #b3b3b1; pointer-events: none; transition: opacity .2s; }
+  .sign-hint.warn { color: #c8322e; }
+
+  /* 촬영 */
+  .viewfinder { left: 40px; top: 228px; width: 310px; height: 413px; background: #bdbdbb; overflow: hidden; }
+  .viewfinder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; transition: opacity .4s; }
+  .viewfinder video.live { opacity: 1; }
+  .viewfinder video.back { transform: none; }
+  .viewfinder .placeholder { position: absolute; inset: 0; }
+  .corner { position: absolute; width: 12px; height: 12px; border: 0 solid #fff; }
+  .corner.tl { left: 12px; top: 12px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .corner.tr { right: 12px; top: 12px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .corner.bl { left: 12px; bottom: 12px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .corner.br { right: 12px; bottom: 12px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+  .vf-text { font-family: "Space Mono", monospace; font-size: 9px; line-height: 13px; color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.25); }
+  .rec-dot { left: 22.5px; top: 32.5px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+  .recording .rec-dot { background: #ff3b30; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .countdown { left: 0; right: 0; top: 384px; text-align: center; font-family: "Space Mono", monospace; font-size: 10px; line-height: 15px; color: #fff; }
+  .countdown span { opacity: .55; transition: opacity .15s; }
+  .countdown span.now { opacity: 1; font-weight: 700; }
+  .big-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Playfair Display", serif; font-size: 120px; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.3); pointer-events: none; }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
   .flash.go { opacity: 1; transition: none; }
-  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
-  .shots div { aspect-ratio: 4 / 3; border-radius: 6px; background: #ddd3c4; background-size: cover; background-position: center; }
-  .status { text-align: center; color: var(--muted); margin-bottom: 14px; min-height: 1.4em; }
-  .spacer { flex: 1; min-height: 12px; }
-  .small { font-size: 14px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.5; }
-  .linkbtn { background: none; border: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 8px; }
+  .cut { top: 656px; width: 70px; height: 93px; border: 1px dashed #8e8e8c; display: flex; align-items: center; justify-content: center; font-family: "Space Mono", monospace; font-size: 9px; color: var(--muted); background-size: cover; background-position: center; }
+  .cut.filled { border: 0; color: transparent; }
+  .cam-msg { left: 30px; right: 30px; top: 410px; text-align: center; font-size: 13px; line-height: 1.6; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
 
-  /* 영수증 단말기 */
-  .printer { position: relative; width: 88%; margin: 4px auto 0; height: 92px; background: linear-gradient(#3a3633, #252220); border-radius: 18px 18px 10px 10px; box-shadow: 0 8px 18px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.08); z-index: 2; }
-  .printer .brand { position: absolute; left: 18px; top: 16px; font-family: "Courier Prime", monospace; font-weight: 700; font-size: 12px; letter-spacing: .2em; color: #b9b0a6; }
-  .printer .led { position: absolute; right: 20px; top: 18px; width: 9px; height: 9px; border-radius: 50%; background: #5d5a56; }
-  .printer.busy .led { background: #6fdc6f; box-shadow: 0 0 8px #6fdc6f; animation: blink .5s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: .3; } }
-  .printer .slot { position: absolute; left: 7%; right: 7%; bottom: 16px; height: 9px; background: #0d0c0b; border-radius: 5px; }
-  .printer.busy { animation: buzz .09s infinite; }
-  @keyframes buzz { 50% { transform: translateY(.6px); } }
-  .paper-clip { position: relative; width: 74%; margin: -22px auto 0; height: 0; overflow: hidden; z-index: 1; }
-  .paper-clip img { position: absolute; left: 0; bottom: 0; width: 100%; display: block; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
-  .printing-msg { text-align: center; color: var(--muted); font-family: "Nanum Gothic Coding", monospace; margin: 14px 0 4px; min-height: 1.4em; }
+  /* 버튼 */
+  .cta { left: 24px; top: 772px; width: 342px; height: 50px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .cta:disabled { opacity: .35; }
+  .text-link { font-size: 12px; line-height: 14px; color: var(--ink-2); left: 0; right: 0; margin: 0 auto; width: max-content; padding-bottom: 3px; border-bottom: .8px solid var(--ink-2); }
 
-  /* 결과 화면 컨트롤 */
-  .panel { margin-top: 18px; }
-  .label { font-size: 14px; color: var(--muted); margin: 14px 0 8px; }
-  .swatches { display: flex; gap: 12px; }
-  .swatch { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(0,0,0,.15); cursor: pointer; }
-  .swatch.on { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .err { color: var(--accent); }
-  .chip { appearance: none; font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
-  .chip.on { background: var(--ink); color: var(--bg); }
-  .menu-inputs { display: grid; gap: 8px; }
-  .menu-inputs input { width: 100%; font: inherit; font-family: "Nanum Gothic Coding", monospace; font-size: 16px; padding: 12px 14px; border: 1.5px solid #cfc5b7; border-radius: 10px; background: var(--card); color: var(--ink); }
-  .menu-inputs input:focus { outline: none; border-color: var(--accent); }
-  .actions { margin-top: 22px; display: grid; gap: 10px; }
-  .sound-btn { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(31,28,25,.85); color: #fff; font-size: 20px; cursor: pointer; }
+  /* 결과 영수증 */
+  #s4 { background: #9c8466; }
+  #finalImg { position: absolute; left: 0; top: 0; width: 390px; height: 844px; display: block; }
+  .final-clip { position: absolute; inset: 0; overflow: hidden; }
+  .final-actions { position: absolute; top: 807px; left: 0; right: 0; display: flex; justify-content: center; gap: 53px; }
+  .final-actions button { font-family: "Space Mono", monospace; font-weight: 700; font-size: 11px; line-height: 16px; color: #fff; border-bottom: 1px solid #fff; padding: 0 2px; }
+  .save-msg { position: absolute; left: 20px; right: 20px; top: 782px; text-align: center; font-size: 11px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+  .sound-btn { position: absolute; right: 14px; top: 14px; z-index: 9; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; opacity: .55; }
 </style>
 </head>
 <body>
-<button class="sound-btn" id="btnSound" aria-label="소리 켜기/끄기">🔊</button>
-<div class="app">
+<div class="stage" id="stage">
+  <button class="sound-btn" id="btnSound" aria-label="소리 켜기/끄기">🔊</button>
 
-  <!-- 1. 시작 -->
-  <section class="screen on" id="sStart">
-    <div class="hero">
-      <div class="mini-receipt"><i class="r"></i><i></i><b></b><b></b><b></b><b></b><i></i><i></i></div>
-      <div class="logo">Yongdu Siktak</div>
-      <div class="sub">용두식탁</div>
-      <h1>용두동 사진관</h1>
-      <p>네 컷을 찍으면 영수증으로 뽑아드려요.<br>찍은 사진은 내 폰에만 저장돼요.</p>
+  <!-- 01 계산서 -->
+  <section class="screen on" id="s1">
+    <p class="abs script nowrap" style="left:78px; top:58px">Did you</p>
+    <p class="abs display nowrap" style="top:92px">ENJOY</p>
+    <p class="abs display sm nowrap" style="top:164px">THE MEAL?</p>
+    <p class="abs subtitle" style="top:220px">식사는 맛있게 하셨나요?</p>
+
+    <div class="abs printer" id="printer1" style="top:258px"><div class="body"></div><div class="face"></div><div class="shine"></div><div class="slot"></div></div>
+    <div class="abs paper-clip" style="top:288px; height:470px">
+      <div class="paper" id="paper1" style="height:455px">
+        <p class="c t-brand" style="top:42px">YONGDU TABLE</p>
+        <p class="c t-meta" style="top:68px" id="billMeta">TABLE 04 · 2 GUESTS · 2026.11.29</p>
+        <svg class="abs" style="left:92px; top:88px" width="90" height="76" viewBox="0 0 90 76" fill="none" stroke="#141414" stroke-linecap="round">
+          <path d="M33 4c-4 4 4 8 0 12s4 8 0 12M45 2c-4 4 4 8 0 12s4 8 0 12M57 4c-4 4 4 8 0 12s4 8 0 12" stroke-width="1.3"/>
+          <path d="M1 34h88" stroke-width="1.6"/>
+          <path d="M7 34c0 18 15 30 38 30s38-12 38-30" stroke-width="1.6"/>
+          <path d="M35 64v6M55 64v6M28 71h34" stroke-width="1.6"/>
+        </svg>
+        <div class="rule solid" style="top:188px"></div>
+        <div class="rule thin" style="top:192px"></div>
+        <p class="l t-head" style="top:200px">TODAY’S DINNER</p>
+        <p class="r t-item" style="top:201px; font-size:12px; line-height:14px">★★★★★</p>
+        <div id="billMenu"></div>
+        <div class="rule dots" style="top:284px"></div>
+        <p class="l t-head" style="top:292px">TOTAL</p>
+        <p class="r t-head" style="top:292px">4 CUTS</p>
+        <p class="c t-quote" style="top:315.5px">“No money. Just smiles.”</p>
+        <canvas class="barcode" id="bar1" style="left:18px; top:336px" width="238" height="40"></canvas>
+        <p class="c t-thanks" style="top:389px">THANK YOU!</p>
+        <p class="c t-foot" style="top:415px">실제 결제 없음 · 밥값은 웃음 네 컷</p>
+      </div>
     </div>
-    <button class="btn primary" id="btnStart">촬영 시작하기</button>
-    <p class="small" id="startMsg"></p>
+    <button class="abs cta" id="btnBill">서명하고 계산하기</button>
   </section>
 
-  <!-- 2. 촬영 -->
-  <section class="screen" id="sShoot">
-    <div class="viewport">
-      <video id="video" class="mirror" autoplay playsinline muted></video>
-      <div class="count" id="count"></div>
+  <!-- 02 서명 -->
+  <section class="screen" id="s2">
+    <p class="abs script nowrap" style="left:78px; top:58px">Leave your</p>
+    <p class="abs display nowrap" style="top:92px">SIGN</p>
+    <p class="abs subtitle" style="top:184px">잘 먹었다는 서명을 남겨주세요</p>
+
+    <div class="abs printer" id="printer2" style="top:226px"><div class="body"></div><div class="face"></div><div class="shine"></div><div class="slot"></div></div>
+    <div class="abs paper-clip" style="top:256px; height:466px">
+      <div class="paper" id="paper2" style="height:451px">
+        <p class="c t-brand" style="top:42px">YONGDU TABLE</p>
+        <p class="c t-meta" style="top:68px">CUSTOMER COPY</p>
+        <div class="rule solid" style="top:94px"></div>
+        <p class="l t-head" style="top:106px">TOTAL</p>
+        <p class="r t-head" style="top:106px">4 CUTS</p>
+        <p class="l t-small" style="top:127px">PAID WITH</p>
+        <p class="r t-small" style="top:127px">SMILES</p>
+        <div class="rule dots" style="top:150px"></div>
+        <p class="l t-meta" style="top:164px">SIGNATURE</p>
+        <p class="sign-hint" id="signHint">여기에 서명해 주세요</p>
+        <canvas class="sign-pad" id="signPad"></canvas>
+        <p class="abs t-head" style="left:20px; top:305px; font-size:13px; line-height:19px">X</p>
+        <div class="rule" style="left:34px; width:222px; top:322px; border-top:1px solid #7a7a78"></div>
+        <p class="c t-quote" style="top:335.5px">I enjoyed the meal.</p>
+        <canvas class="barcode" id="bar2" style="left:60px; top:362px" width="154" height="26"></canvas>
+        <p class="c t-foot" style="top:403px">실제 결제 없음 · 서명은 저장되지 않아요</p>
+      </div>
+    </div>
+    <button class="abs text-link" id="btnClearSign" style="top:732px">다시 쓰기</button>
+    <button class="abs cta" id="btnSign">확인</button>
+  </section>
+
+  <!-- 03 촬영 -->
+  <section class="screen" id="s3">
+    <p class="abs script nowrap" style="left:78px; top:58px">Say</p>
+    <p class="abs display nowrap" style="top:92px">CHEESE</p>
+    <p class="abs subtitle" style="top:184px">밥값은 웃는 얼굴 네 컷이에요</p>
+
+    <div class="abs viewfinder" id="viewfinder">
+      <svg class="placeholder" viewBox="0 0 310 413" preserveAspectRatio="xMidYMid slice">
+        <circle cx="155" cy="165" r="52.7" fill="#efefed"/>
+        <path d="M96 149c0-32 26-44 59-44s59 12 59 44z" fill="#1b1b1b"/>
+        <circle cx="139.5" cy="169.3" r="4.3" fill="#1b1b1b"/>
+        <circle cx="170.5" cy="169.3" r="4.3" fill="#1b1b1b"/>
+        <path d="M43.4 413c0-66 50-105.3 111.6-105.3S266.6 347 266.6 413z" fill="#1b1b1b"/>
+      </svg>
+      <video id="video" autoplay playsinline muted></video>
+      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      <div class="abs rec-dot"></div>
+      <p class="abs vf-text" style="left:36px; top:31px">REC</p>
+      <p class="abs vf-text" style="right:26px; top:31px" id="shotCount">01 / 04</p>
+      <p class="abs countdown" id="countdown"><span>3</span> · <span>2</span> · <span>1</span></p>
+      <p class="abs cam-msg" id="camMsg"></p>
+      <div class="big-count" id="bigCount"></div>
       <div class="flash" id="flash"></div>
     </div>
-    <div class="shots" id="shots"><div></div><div></div><div></div><div></div></div>
-    <div class="status" id="status">준비되면 아래 버튼을 눌러주세요</div>
-    <div class="spacer"></div>
-    <button class="btn primary" id="btnShoot">네 컷 찍기</button>
-    <div style="text-align:center"><button class="linkbtn" id="btnFlip">카메라 전환</button></div>
+    <div class="abs cut" style="left:40px">01</div>
+    <div class="abs cut" style="left:120px">02</div>
+    <div class="abs cut" style="left:200px">03</div>
+    <div class="abs cut" style="left:280px">04</div>
+    <button class="abs cta" id="btnShoot">네 컷 찍기</button>
   </section>
 
-  <!-- 3. 영수증 출력 + 꾸미기 -->
-  <section class="screen" id="sResult">
-    <div class="printer" id="printer"><span class="brand">YONGDU POS</span><span class="led"></span><span class="slot"></span></div>
-    <div class="paper-clip" id="paperClip"><img id="resultImg" alt="완성된 네컷 영수증"></div>
-    <div class="printing-msg" id="printMsg"></div>
-
-    <div class="panel" id="panel" hidden>
-      <div class="label">영수증 스타일</div>
-      <div class="row" id="styles">
-        <button class="chip on" data-s="red">레드 영수증</button>
-        <button class="chip" data-s="mono">흑백 영수증</button>
-      </div>
-
-      <div class="label">오늘의 메뉴 (직접 적어도 돼요)</div>
-      <div class="menu-inputs" id="menuInputs">
-        <input maxlength="16" data-i="0">
-        <input maxlength="16" data-i="1">
-        <input maxlength="16" data-i="2">
-      </div>
-      <div style="text-align:right"><button class="linkbtn" id="btnNote">사랑 문장 바꾸기</button></div>
-
-      <div class="label">사진 느낌</div>
-      <div class="row" id="filters">
-        <button class="chip on" data-f="bw">흑백 필름</button>
-        <button class="chip" data-f="color">컬러</button>
-      </div>
-
-      <div class="label">배경 색</div>
-      <div class="swatches" id="swatches"></div>
-
-      <div class="actions">
-        <button class="btn primary" id="btnSave">영수증 저장 / 공유하기</button>
-        <button class="btn ghost" id="btnRetry">다시 찍기</button>
-      </div>
-      <p class="small" id="saveMsg"></p>
+  <!-- 04 영수증 -->
+  <section class="screen" id="s4">
+    <div class="final-clip"><img id="finalImg" alt="완성된 네컷 영수증"></div>
+    <p class="save-msg" id="saveMsg"></p>
+    <div class="final-actions">
+      <button id="btnSave">SAVE</button>
+      <button id="btnRetake">RETAKE</button>
     </div>
   </section>
-
 </div>
 
 <script>
 (() => {
-  // ===== 설정: 여기만 바꾸면 문구·색을 쉽게 고칠 수 있어요 =====
-  const SHOTS = 4;
-  const COUNTDOWN = 3;          // 초
-  const BACKGROUNDS = ["#c8322e", "#1f1c19", "#9fb59a", "#dcdad6"];   // 영수증 뒤 배경 색
-  // 기본 메뉴: 매번 이 중에서 3개가 랜덤으로 나와요 [이름, 수량]
+  // ===== 설정: 여기만 바꾸면 문구를 쉽게 고칠 수 있어요 =====
+  const INSTAGRAM = "@yongdutable";
+  // 계산서 메뉴: 매번 이 중에서 3개가 랜덤으로 나와요 [이름, 수량]
   const MENU_POOL = [
-    ["설렘 한 스푼", "1"], ["웃음 무한리필", "∞"], ["다정함 곱빼기", "2"],
-    ["눈맞춤 세트", "1"], ["포옹 디저트", "서비스"], ["애정 듬뿍 찌개", "1"],
-    ["손잡기 사이드", "1"], ["고마움 한 그릇", "1"], ["비밀 양념 (사랑)", "듬뿍"],
+    ["설렘 한 스푼", "x1"], ["웃음 무한리필", "x∞"], ["다정한 곱빼기", "x2"],
+    ["눈맞춤 세트", "x1"], ["포옹 디저트", "x1"], ["애정 듬뿍 찌개", "x1"],
+    ["손잡기 사이드", "x1"], ["고마움 한 그릇", "x1"], ["비밀 양념 (사랑)", "x∞"],
   ];
-  // 사랑 문장: 매번 이 중 하나가 랜덤으로 나와요. 자유롭게 추가·수정하세요
+  // 영수증에 들어가는 사랑 문장: 매번 하나가 랜덤으로 나와요
   const LOVE_NOTES = [
     "사랑은 같은 식탁에 마주 앉는 것부터 시작돼요.",
     "너랑 먹으면 뭐든 맛있어.",
@@ -188,535 +262,371 @@
     "오늘 찍은 이 순간, 평생 보관 가능.",
     "식어도 맛있는 건 우리 추억뿐.",
     "네가 있어서 오늘 식탁이 꽉 찼어.",
-    "매일 먹어도 질리지 않는 사람, 바로 너.",
     "사랑도 밥도, 정성이 반이에요.",
-    "우리의 레시피: 웃음 두 스푼, 진심 한 컵.",
   ];
+  const SHOTS = 4, COUNTDOWN = 3;
   // ==========================================================
 
   const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // ---------- 화면 크기에 맞추기 ----------
+  function fit() {
+    const s = Math.min(window.innerWidth / 390, window.innerHeight / 844);
+    $("stage").style.transform = `scale(${s})`;
+    $("stage").style.marginTop = Math.max(0, (window.innerHeight - 844 * s) / 2) + "px";
+  }
+  window.addEventListener("resize", fit); fit();
+
+  // ---------- 영수증 정보 (방문마다 새로) ----------
+  const d = new Date(), p2 = n => String(n).padStart(2, "0");
+  const DATE = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`;
+  const order = {
+    table: p2(Math.floor(Math.random() * 12) + 1),
+    guests: 2,
+    menu: MENU_POOL.slice().sort(() => Math.random() - .5).slice(0, 3),
+    note: pick(LOVE_NOTES),
+    seed: Math.floor(Math.random() * 1e6),
+  };
+  $("billMeta").textContent = `TABLE ${order.table} · ${order.guests} GUESTS · ${DATE}`;
+  $("billMenu").innerHTML = order.menu.map(([n, q], i) =>
+    `<p class="l t-item" style="top:${223 + i * 18}px">${n}</p><p class="r t-qty" style="top:${224 + i * 18}px">${q}</p>`).join("");
+
+  function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+  function drawBarcode(g, x, y, w, h, seed, color = "#141414") {
+    const r = rng(seed); g.fillStyle = color;
+    let cx = x;
+    while (cx < x + w) {
+      const bw = [1, 1, 1.6, 2.2, 3][Math.floor(r() * 5)];
+      if (cx + bw > x + w) break;
+      g.fillRect(cx, y, bw, h);
+      cx += bw + [1.2, 1.8, 2.6][Math.floor(r() * 3)];
+    }
+  }
+  function barcodeCanvas(c, seed) {
+    const k = 3, w = c.width, h = c.height;
+    c.style.width = w + "px"; c.style.height = h + "px";
+    c.width = w * k; c.height = h * k;
+    const g = c.getContext("2d"); g.scale(k, k);
+    drawBarcode(g, 0, 0, w, h, seed);
+  }
+  barcodeCanvas($("bar1"), order.seed);
+  barcodeCanvas($("bar2"), order.seed + 7);
 
   // ---------- 식당 소리 (파일 없이 브라우저에서 직접 만들어요) ----------
   const sfx = (() => {
-    let ctx = null, master = null, noiseBuf = null, amb = null;
-    let muted = false;
+    let ctx = null, master = null, noiseBuf = null, amb = null, muted = false;
     try { muted = localStorage.getItem("yongdu-muted") === "1"; } catch (e) {}
     function init() {
       if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const dd = noiseBuf.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
     }
     const ok = () => ctx && !muted;
-    function noise(t, dur, filterType, freq, q, peak, attack = .005) {
+    function noise(t, dur, type, freq, q, peak, attack = .005) {
       const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      const f = ctx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q;
-      const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak, t + attack);
-      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(master);
-      src.start(t, Math.random()); src.stop(t + dur + .05);
-      return g;
+      const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + dur + .05);
     }
     function tone(t, freq, dur, peak, type = "sine") {
       const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq;
-      const g = ctx.createGain(); g.gain.setValueAtTime(peak, t);
-      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
-      return o;
+      const g = ctx.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05); return o;
     }
     return {
-      init,
-      get muted() { return muted; },
-      toggle() {
-        muted = !muted;
-        try { localStorage.setItem("yongdu-muted", muted ? "1" : "0"); } catch (e) {}
-        if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, .05);
-        return muted;
-      },
-      // 도마 "탁"
-      chop() {
-        if (!ok()) return; const t = ctx.currentTime;
-        noise(t, .09, "lowpass", 2200, .8, .55);
-        const o = tone(t, 220, .12, .45, "triangle"); o.frequency.exponentialRampToValueAtTime(90, t + .1);
-      },
-      // 찍는 순간 "치익" 지글지글
-      sizzle() {
-        if (!ok()) return; const t = ctx.currentTime;
-        const g = noise(t, 1.1, "highpass", 3500, .5, .22, .03);
-        for (let i = 0; i < 40; i++) {     // 기름 튀는 소리
-          const tt = t + Math.random() * .9;
-          noise(tt, .02 + Math.random() * .03, "bandpass", 3000 + Math.random() * 4000, 2, .25 + Math.random() * .3, .001);
-        }
-      },
-      // 식당 웅성거림 + 그릇 달그락
+      init, get muted() { return muted; },
+      toggle() { muted = !muted; try { localStorage.setItem("yongdu-muted", muted ? "1" : "0"); } catch (e) {}
+        if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, .05); return muted; },
+      chop() { if (!ok()) return; const t = ctx.currentTime; noise(t, .09, "lowpass", 2200, .8, .55);
+        tone(t, 220, .12, .45, "triangle").frequency.exponentialRampToValueAtTime(90, t + .1); },
+      sizzle() { if (!ok()) return; const t = ctx.currentTime; noise(t, 1.1, "highpass", 3500, .5, .22, .03);
+        for (let i = 0; i < 40; i++) noise(t + Math.random() * .9, .02 + Math.random() * .03, "bandpass", 3000 + Math.random() * 4000, 2, .25 + Math.random() * .3, .001); },
       ambientStart() {
         if (!ctx || amb) return;
-        const out = ctx.createGain(); out.gain.value = 0; out.connect(master);
-        out.gain.linearRampToValueAtTime(.16, ctx.currentTime + 1.2);
+        const out = ctx.createGain(); out.gain.value = 0; out.connect(master); out.gain.linearRampToValueAtTime(.16, ctx.currentTime + 1.2);
         const voices = [260, 480, 820, 1300].map(fr => {
           const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
           const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = fr; f.Q.value = 1.4;
-          const g = ctx.createGain(); g.gain.value = .3;
-          src.connect(f); f.connect(g); g.connect(out); src.start(0, Math.random() * 2);
+          const g = ctx.createGain(); g.gain.value = .3; src.connect(f); f.connect(g); g.connect(out); src.start(0, Math.random() * 2);
           return { src, f, g, fr };
         });
-        const talk = setInterval(() => {      // 말소리처럼 크기·높낮이가 계속 바뀜
-          const t = ctx.currentTime;
-          voices.forEach(v => {
-            v.g.gain.setTargetAtTime(.08 + Math.random() * .5, t, .08);
-            v.f.frequency.setTargetAtTime(v.fr * (.8 + Math.random() * .4), t, .1);
-          });
-        }, 140);
-        let clinkT;
-        const clink = () => {
-          if (!muted) {
-            const t = ctx.currentTime, base = 2200 + Math.random() * 2200;
-            [1, 2.7, 4.1].forEach((m, i) => {
-              const o = ctx.createOscillator(); o.frequency.value = base * m;
-              const g = ctx.createGain(); g.gain.setValueAtTime(.05 / (i + 1), t);
-              g.gain.exponentialRampToValueAtTime(.0001, t + .35);
-              o.connect(g); g.connect(out); o.start(t); o.stop(t + .4);
-            });
-          }
-          clinkT = setTimeout(clink, 700 + Math.random() * 2200);
-        };
+        const talk = setInterval(() => { const t = ctx.currentTime;
+          voices.forEach(v => { v.g.gain.setTargetAtTime(.08 + Math.random() * .5, t, .08); v.f.frequency.setTargetAtTime(v.fr * (.8 + Math.random() * .4), t, .1); }); }, 140);
+        let clinkT; const clink = () => {
+          if (!muted) { const t = ctx.currentTime, base = 2200 + Math.random() * 2200;
+            [1, 2.7, 4.1].forEach((m, i) => { const o = ctx.createOscillator(); o.frequency.value = base * m;
+              const g = ctx.createGain(); g.gain.setValueAtTime(.05 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + .35);
+              o.connect(g); g.connect(out); o.start(t); o.stop(t + .4); }); }
+          clinkT = setTimeout(clink, 700 + Math.random() * 2200); };
         clinkT = setTimeout(clink, 900);
-        amb = { out, voices, talk, clinkT: () => clinkT };
+        amb = { out, voices, talk, stopClink: () => clearTimeout(clinkT) };
       },
-      ambientStop() {
-        if (!amb) return;
-        const a = amb; amb = null;
-        clearInterval(a.talk); clearTimeout(a.clinkT());
-        a.out.gain.setTargetAtTime(0, ctx.currentTime, .3);
-        setTimeout(() => a.voices.forEach(v => v.src.stop()), 1500);
-      },
-      // 영수증 프린터 "지익"
-      printer(dur) {
-        if (!ok()) return; const t = ctx.currentTime;
-        noise(t, dur * .85, "bandpass", 2600, 2.5, .35, .01);
-        const o = tone(t, 70, dur * .8, .08, "square");
-      },
-      // 주방 벨 "띵!"
-      bell() {
-        if (!ok()) return; const t = ctx.currentTime;
-        [[1568, .35, 1.8], [1568 * 2.76, .12, 1.0], [1568 * 5.4, .05, .5]].forEach(([f, v, d]) => tone(t, f, d, v));
-      },
+      ambientStop() { if (!amb) return; const a = amb; amb = null; clearInterval(a.talk); a.stopClink();
+        a.out.gain.setTargetAtTime(0, ctx.currentTime, .3); setTimeout(() => a.voices.forEach(v => v.src.stop()), 1500); },
+      printer(dur) { if (!ok()) return; const t = ctx.currentTime; noise(t, dur * .85, "bandpass", 2600, 2.5, .35, .01); tone(t, 70, dur * .8, .08, "square"); },
+      bell() { if (!ok()) return; const t = ctx.currentTime; [[1568, .35, 1.8], [1568 * 2.76, .12, 1], [1568 * 5.4, .05, .5]].forEach(([f, v, dd]) => tone(t, f, dd, v)); },
     };
   })();
   $("btnSound").textContent = sfx.muted ? "🔇" : "🔊";
   $("btnSound").onclick = () => { sfx.init(); $("btnSound").textContent = sfx.toggle() ? "🔇" : "🔊"; };
-  const video = $("video");
-  let stream = null, facing = "user", photos = [], resultBlob = null;
-  let style = "red", filter = "bw", bgIdx = 0, receipt = null;
 
-  function show(id) {
-    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
-    window.scrollTo(0, 0);
-  }
+  // ---------- 화면 전환 + 프린터 출력 ----------
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
 
-  // ---------- 카메라 ----------
-  async function openCamera() {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
-      audio: false,
-    });
-    video.srcObject = stream;
-    video.classList.toggle("mirror", facing === "user");
-    await video.play().catch(() => {});
-  }
-  function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
-
-  $("btnStart").onclick = async () => {
-    sfx.init();
-    $("startMsg").textContent = "";
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      $("startMsg").innerHTML = '<span class="err">이 브라우저에서는 카메라를 쓸 수 없어요. 사파리나 크롬으로 열어주세요.</span>';
-      return;
+  async function printOut(paper, printer, { dur = 2600, steps = 22 } = {}) {
+    const h = paper.offsetHeight;
+    printer && printer.classList.add("busy");
+    for (let i = 0; i <= steps; i++) {
+      paper.style.transform = `translateY(${-h + h * i / steps}px)`;
+      if (i) sfx.printer(dur / steps / 1000);
+      await wait(dur / steps);
     }
-    try { await openCamera(); resetShots(); show("sShoot"); sfx.ambientStart(); }
-    catch (e) { $("startMsg").innerHTML = '<span class="err">카메라를 열 수 없어요. 카메라 권한을 "허용"으로 바꾼 뒤 다시 눌러주세요.</span>'; }
+    printer && printer.classList.remove("busy");
+  }
+  // 첫 화면: 계산서가 프린터에서 나와요
+  $("paper1").style.transform = "translateY(-455px)";
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => printOut($("paper1"), $("printer1")));
+
+  $("btnBill").onclick = async () => {
+    sfx.init();
+    $("paper2").style.transform = "translateY(-451px)";
+    show("s2"); setupPad();
+    await printOut($("paper2"), $("printer2"), { dur: 2000, steps: 18 });
   };
 
-  $("btnFlip").onclick = async () => {
-    facing = facing === "user" ? "environment" : "user";
-    try { await openCamera(); } catch (e) { facing = "user"; await openCamera().catch(() => {}); }
+  // ---------- 서명 ----------
+  const pad = $("signPad"); let pg = null, drawing = false, signed = false, last = null;
+  function setupPad() {
+    if (pg) return;
+    const k = window.devicePixelRatio || 2;
+    pad.width = 238 * k; pad.height = 150 * k;
+    pg = pad.getContext("2d"); pg.scale(k, k);
+    pg.lineCap = "round"; pg.lineJoin = "round"; pg.strokeStyle = "#141414"; pg.lineWidth = 2.2;
+  }
+  function pos(e) {
+    const r = pad.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * 238 / r.width, y: (e.clientY - r.top) * 150 / r.height };
+  }
+  pad.addEventListener("pointerdown", e => { setupPad(); drawing = true; last = pos(e); pad.setPointerCapture(e.pointerId); $("signHint").style.opacity = 0; });
+  pad.addEventListener("pointermove", e => {
+    if (!drawing) return; const p = pos(e);
+    pg.beginPath(); pg.moveTo(last.x, last.y);
+    const mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2;
+    pg.quadraticCurveTo(last.x, last.y, mx, my); pg.lineTo(p.x, p.y); pg.stroke();
+    last = p; signed = true;
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => pad.addEventListener(ev, () => drawing = false));
+  $("btnClearSign").onclick = () => {
+    if (pg) pg.clearRect(0, 0, 238, 150); signed = false;
+    const h = $("signHint"); h.classList.remove("warn"); h.textContent = "여기에 서명해 주세요"; h.style.opacity = 1;
+  };
+  $("btnSign").onclick = async () => {
+    sfx.init();
+    if (!signed) {
+      const h = $("signHint"); h.textContent = "서명을 먼저 남겨주세요"; h.classList.add("warn"); h.style.opacity = 1;
+      if (navigator.vibrate) navigator.vibrate(60); return;
+    }
+    show("s3"); resetShots(); await openCamera(); sfx.ambientStart();
   };
 
+  // ---------- 촬영 ----------
+  const video = $("video"); let stream = null, photos = [];
+  async function openCamera() {
+    $("camMsg").textContent = "";
+    if (stream) { video.classList.add("live"); return true; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("camMsg").textContent = "이 브라우저에서는 카메라를 쓸 수 없어요. 사파리나 크롬으로 열어주세요."; return false;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      video.srcObject = stream; await video.play().catch(() => {});
+      video.classList.add("live"); return true;
+    } catch (e) {
+      $("camMsg").textContent = "카메라를 열 수 없어요. 카메라 권한을 '허용'으로 바꾼 뒤 다시 눌러주세요."; return false;
+    }
+  }
+  function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.classList.remove("live"); }
   function resetShots() {
     photos = [];
-    [...$("shots").children].forEach(d => d.style.backgroundImage = "");
-    $("status").textContent = "준비되면 아래 버튼을 눌러주세요";
+    document.querySelectorAll(".cut").forEach((c, i) => { c.classList.remove("filled"); c.style.backgroundImage = ""; c.textContent = p2(i + 1); });
+    $("shotCount").textContent = `01 / ${p2(SHOTS)}`;
     $("btnShoot").disabled = false;
-    $("btnFlip").disabled = false;
+    document.querySelectorAll("#countdown span").forEach(s => s.classList.remove("now"));
   }
-
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-
+  // 세로 3:4 로 잘라서 한 장
   function grab() {
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const W = 960, H = 720, target = W / H;
-    let sw = vw, sh = vw / target;
-    if (sh > vh) { sh = vh; sw = vh * target; }
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    if (facing === "user") { g.translate(W, 0); g.scale(-1, 1); }
+    const vw = video.videoWidth, vh = video.videoHeight, W = 900, H = 1200;
+    let sw = vw, sh = vw * H / W; if (sh > vh) { sh = vh; sw = vh * W / H; }
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.translate(W, 0); g.scale(-1, 1);
     g.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
     return c;
   }
-
   $("btnShoot").onclick = async () => {
+    sfx.init();
+    if (!stream && !(await openCamera())) return;
+    sfx.ambientStart();
     $("btnShoot").disabled = true;
-    $("btnFlip").disabled = true;
+    $("viewfinder").classList.add("recording");
     photos = [];
+    const spans = document.querySelectorAll("#countdown span");
     for (let i = 0; i < SHOTS; i++) {
-      $("status").textContent = `${i + 1} / ${SHOTS} 번째 컷`;
-      for (let n = COUNTDOWN; n > 0; n--) { $("count").textContent = n; sfx.chop(); await wait(1000); }
-      $("count").textContent = "";
-      const shot = grab();
-      sfx.sizzle();
-      photos.push(shot);
-      $("flash").classList.add("go");
-      requestAnimationFrame(() => requestAnimationFrame(() => $("flash").classList.remove("go")));
-      $("shots").children[i].style.backgroundImage = `url(${shot.toDataURL("image/jpeg", .6)})`;
+      $("shotCount").textContent = `${p2(i + 1)} / ${p2(SHOTS)}`;
+      for (let n = COUNTDOWN; n > 0; n--) {
+        spans.forEach((s, j) => s.classList.toggle("now", j === COUNTDOWN - n));
+        $("bigCount").textContent = n; sfx.chop(); await wait(1000);
+      }
+      $("bigCount").textContent = ""; spans.forEach(s => s.classList.remove("now"));
+      const shot = grab(); photos.push(shot); sfx.sizzle();
+      $("flash").classList.add("go"); requestAnimationFrame(() => requestAnimationFrame(() => $("flash").classList.remove("go")));
+      const cut = document.querySelectorAll(".cut")[i];
+      cut.style.backgroundImage = `url(${shot.toDataURL("image/jpeg", .6)})`; cut.classList.add("filled");
       await wait(700);
     }
-    $("status").textContent = "영수증을 준비하는 중…";
-    stopCamera();
-    sfx.ambientStop();
-    newReceipt();
-    await render();
-    show("sResult");
-    printOut();
+    $("viewfinder").classList.remove("recording");
+    sfx.ambientStop(); stopCamera();
+    await showReceipt();
   };
 
-  // ---------- 영수증 출력 애니메이션 ----------
-  async function printOut() {
-    const clip = $("paperClip"), img = $("resultImg"), printer = $("printer");
-    $("panel").hidden = true;
-    $("printMsg").textContent = "영수증 출력 중…";
+  // ---------- 최종 영수증 (나무 식탁 위) ----------
+  function filmBW(src) {
+    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const g = c.getContext("2d"); g.drawImage(src, 0, 0);
+    const im = g.getImageData(0, 0, c.width, c.height), dd = im.data;
+    for (let i = 0; i < dd.length; i += 4) {
+      let v = .3 * dd[i] + .59 * dd[i + 1] + .11 * dd[i + 2];
+      v = Math.max(0, Math.min(255, (v - 128) * 1.12 + 140 + (Math.random() - .5) * 16));
+      dd[i] = dd[i + 1] = dd[i + 2] = v;
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+  function drawWood(g, W, H, r) {
+    g.fillStyle = "#b39672"; g.fillRect(0, 0, W, H);
+    let x = 0;
+    while (x < W) {
+      const w = 70 + r() * 40, tone = r();
+      const base = [176 + tone * 26, 147 + tone * 22, 112 + tone * 18];
+      const grd = g.createLinearGradient(x, 0, x + w, 0);
+      grd.addColorStop(0, `rgb(${base.map(c => c - 10).join(",")})`);
+      grd.addColorStop(.5, `rgb(${base.join(",")})`);
+      grd.addColorStop(1, `rgb(${base.map(c => c - 14).join(",")})`);
+      g.fillStyle = grd; g.fillRect(x, 0, w, H);
+      // 나뭇결
+      for (let k = 0; k < 26; k++) {
+        const gx = x + r() * w, amp = 1 + r() * 3, freq = .004 + r() * .01, ph = r() * 6;
+        g.strokeStyle = `rgba(${r() < .5 ? "90,62,35" : "255,240,215"},${.05 + r() * .09})`;
+        g.lineWidth = .5 + r() * 1.4;
+        g.beginPath();
+        for (let y = 0; y <= H; y += 8) { const xx = gx + Math.sin(y * freq + ph) * amp; y ? g.lineTo(xx, y) : g.moveTo(xx, y); }
+        g.stroke();
+      }
+      // 판 사이 이음새
+      g.fillStyle = "rgba(70,48,28,.45)"; g.fillRect(x + w - 1, 0, 1.2, H);
+      g.fillStyle = "rgba(255,240,220,.18)"; g.fillRect(x + w + .2, 0, .8, H);
+      x += w;
+    }
+    const v = g.createRadialGradient(W / 2, H * .45, H * .2, W / 2, H * .5, H * .75);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(30,18,8,.35)");
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+  }
+  function tornPath(g, L, R, T, B, r) {
+    g.beginPath(); g.moveTo(L, T + 6);
+    for (let x = L; x <= R; x += 2.2 + r() * 2.5) g.lineTo(x, T + r() * 9 + (r() < .12 ? r() * 6 : 0));
+    g.lineTo(R, T + 6); g.lineTo(R, B - 6);
+    for (let x = R; x >= L; x -= 2.2 + r() * 2.5) g.lineTo(x, B - r() * 9 - (r() < .12 ? r() * 6 : 0));
+    g.lineTo(L, B - 6); g.closePath();
+  }
+
+  async function renderReceipt() {
+    try { await Promise.all(['17px "DotGothic16"', '9px "Noto Sans KR"'].map(f => document.fonts.load(f))); } catch (e) {}
+    const K = 3, W = 390, H = 844;
+    const c = document.createElement("canvas"); c.width = W * K; c.height = H * K;
+    const g = c.getContext("2d"); g.scale(K, K);
+    const r = rng(order.seed + 99);
+    drawWood(g, W, H, r);
+
+    // 찢긴 영수증 종이 + 그림자
+    const L = 74, R = 316, T = 30, B = 786;
+    g.save(); tornPath(g, L, R, T, B, r);
+    g.shadowColor = "rgba(40,25,10,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 6; g.shadowOffsetX = 1;
+    g.fillStyle = "#f4f3ef"; g.fill(); g.restore();
+    g.save(); tornPath(g, L, R, T, B, rng(order.seed + 99)); g.clip();
+    const pgd = g.createLinearGradient(L, 0, R, 0);
+    pgd.addColorStop(0, "#ecebe6"); pgd.addColorStop(.3, "#f7f6f2"); pgd.addColorStop(.7, "#f7f6f2"); pgd.addColorStop(1, "#e9e8e3");
+    g.fillStyle = pgd; g.fillRect(L, T, R - L, B - T);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = r() < .5 ? "rgba(0,0,0,.035)" : "rgba(255,255,255,.08)"; g.fillRect(L + r() * (R - L), T + r() * (B - T), .6, .6); }
+    // 접힌 자국
+    [[0.33, .05], [0.62, .04]].forEach(([p, a]) => { const y = T + (B - T) * p; const fg = g.createLinearGradient(0, y - 6, 0, y + 6);
+      fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(.5, `rgba(0,0,0,${a})`); fg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = fg; g.fillRect(L, y - 6, R - L, 12); });
+
+    const INK = "rgba(27,27,27,.9)";
+    const DOT = '"DotGothic16", "Nanum Gothic Coding", monospace';
+    const txt = (t, x, y, size, align = "left", color = INK, font = DOT) => { g.font = `${size}px ${font}`; g.textAlign = align; g.textBaseline = "top"; g.fillStyle = color; g.fillText(t, x, y); };
+    const dash = y => { g.save(); g.strokeStyle = "rgba(27,27,27,.55)"; g.lineWidth = 1; g.setLineDash([3, 2.5]); g.beginPath(); g.moveTo(88, y); g.lineTo(302, y); g.stroke(); g.restore(); };
+
+    txt("YONGDU TABLE", 195, 83, 17, "center");
+    drawBarcode(g, 162, 110, 66, 15, order.seed + 3, INK);
+    dash(146);
+
+    // 사진 네 컷 (2×2)
+    const PX = 76, PY = 164, PW = 238, PH = 300, GAP = 3;
+    const cw = (PW - GAP) / 2, ch = (PH - GAP) / 2;
+    g.fillStyle = "#dededa"; g.fillRect(PX, PY, PW, PH);
+    photos.forEach((ph, i) => {
+      const img = filmBW(ph), x = PX + (i % 2) * (cw + GAP), y = PY + Math.floor(i / 2) * (ch + GAP);
+      const sr = cw / ch; let sw = img.width, sh = img.width / sr; if (sh > img.height) { sh = img.height; sw = sh * sr; }
+      g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, cw, ch);
+    });
+    g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(244,243,239,.6)"; g.fillRect(PX, PY, PW, PH); g.restore();
+    dash(484);
+
+    [["Total", "4 CUTS"], ["Cash", "SMILES"], ["Change", "∞"]].forEach(([a, b], i) => { txt(a, 96, 504 + i * 20, 12); txt(b, 294, 504 + i * 20, 12, "right"); });
+    txt("********", 195, 588, 12, "center");
+    txt(order.note, 195, 614, 8.5, "center", "rgba(60,60,60,.9)", '"Noto Sans KR", sans-serif');
+    txt("THANKS FOR EATING", 195, 638.5, 11.5, "center");
+    txt("WITH US !!", 195, 656.5, 11.5, "center");
+    txt(`TABLE ${order.table} · ${DATE} · ${INSTAGRAM}`, 195, 707.5, 8.5, "center", "rgba(60,60,60,.9)");
+    g.restore();
+
+    return await new Promise(res => c.toBlob(res, "image/jpeg", .93));
+  }
+
+  let resultBlob = null;
+  async function showReceipt() {
+    resultBlob = await renderReceipt();
+    const img = $("finalImg"), old = img.src;
+    img.src = URL.createObjectURL(resultBlob); if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
     await img.decode().catch(() => {});
-    const full = clip.clientWidth * (img.naturalHeight / img.naturalWidth);
-    clip.style.transition = "none";
-    clip.style.height = "0px";
-    printer.classList.add("busy");
-    // 영수증 프린터처럼 끊어가며 조금씩 밀려 나오게
-    const steps = 26, dur = 3400;
-    for (let i = 1; i <= steps; i++) {
-      clip.style.height = (full * i / steps) + "px";
-      sfx.printer(dur / steps / 1000);
+    $("saveMsg").textContent = "";
+    show("s4");
+    // 위에서 스르륵 출력되듯 내려와요
+    const steps = 20, dur = 2200;
+    for (let i = 0; i <= steps; i++) {
+      img.style.transform = `translateY(${-844 + 844 * (i / steps)}px)`;
+      if (i) sfx.printer(dur / steps / 1000);
       await wait(dur / steps);
     }
-    printer.classList.remove("busy");
     sfx.bell();
-    $("printMsg").textContent = "영수증이 나왔어요!";
-    clip.style.height = "auto";
-    $("panel").hidden = false;
   }
-
-  // ---------- 영수증 내용 ----------
-  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  function newReceipt() {
-    const pool = MENU_POOL.slice().sort(() => Math.random() - .5).slice(0, 3);
-    receipt = {
-      no: String(Math.floor(Math.random() * 999999) + 1).padStart(6, "0"),
-      table: String(Math.floor(Math.random() * 12) + 1).padStart(2, "0"),
-      menu: pool,
-      custom: ["", "", ""],
-      note: pick(LOVE_NOTES),
-      bars: Array.from({ length: 90 }, () => [[3, 4, 6, 8][Math.floor(Math.random() * 4)], Math.random() > .3]),
-      seed: Math.random() * 1000,
-    };
-    document.querySelectorAll("#menuInputs input").forEach((inp, i) => { inp.value = ""; inp.placeholder = pool[i][0]; });
-  }
-  function menuRows() {
-    const rows = [["네컷 사진", "4컷"]];
-    receipt.menu.forEach((m, i) => {
-      const t = receipt.custom[i].trim();
-      rows.push(t ? [t, "1"] : m);
-    });
-    return rows;
-  }
-
-  // ---------- 그리기 도구 ----------
-  const INK = "#1f1c19", RED = "#c8322e";
-  const KMONO = '"Nanum Gothic Coding", monospace';
-  const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
-  const SCRIPT = '"Yellowtail", "Brush Script MT", cursive';
-  const PEN = '"Nanum Pen Script", cursive';
-
-  function roundRect(g, x, y, w, h, r) {
-    g.beginPath();
-    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-  }
-  function filmBW(src) {
-    const c = document.createElement("canvas");
-    c.width = src.width; c.height = src.height;
-    const g = c.getContext("2d");
-    g.drawImage(src, 0, 0);
-    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-    for (let i = 0; i < d.length; i += 4) {
-      let v = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2];
-      v = (v - 128) * 1.18 + 132 + (Math.random() - .5) * 14;
-      v = Math.max(0, Math.min(255, v));
-      d[i] = v + 4; d[i + 1] = v + 1; d[i + 2] = v - 3;
-    }
-    g.putImageData(im, 0, 0);
-    return c;
-  }
-  function wrap(g, t, maxW) {
-    const words = t.split(" "), lines = []; let line = "";
-    for (const w of words) {
-      const test = line ? line + " " + w : w;
-      if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
-    }
-    if (line) lines.push(line);
-    return lines;
-  }
-  function grain(o, x, y, w, h, n, dark, light) {
-    for (let i = 0; i < n; i++) {
-      o.fillStyle = Math.random() < .5 ? dark : light;
-      o.fillRect(x + Math.random() * w, y + Math.random() * h, 2, 2);
-    }
-  }
-  function dateStr() {
-    const d = new Date(), p2 = n => String(n).padStart(2, "0");
-    return [`${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`, `${p2(d.getHours())}:${p2(d.getMinutes())}`];
-  }
-
-  // 공통 레이아웃: 내용(draw)을 그린 뒤 배경과 종이를 깔아 합성
-  function makeReceipt({ RW, PAD, MARGIN, paper, edge, draw, texture }) {
-    const W = RW + MARGIN * 2;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = 8000;
-    const g = c.getContext("2d");
-    const box = { X0: MARGIN + PAD, X1: MARGIN + RW - PAD, CX: W / 2, W };
-    const endY = draw(g, box, MARGIN);
-    const RH = endY - MARGIN;
-    const H = RH + MARGIN * 2;
-    const out = document.createElement("canvas");
-    out.width = W; out.height = H;
-    const o = out.getContext("2d");
-    o.fillStyle = BACKGROUNDS[bgIdx]; o.fillRect(0, 0, W, H);
-    grain(o, 0, 0, W, H, 30000, "rgba(0,0,0,.04)", "rgba(255,255,255,.05)");
-    const L = MARGIN, R = MARGIN + RW, T = MARGIN, B = MARGIN + RH;
-    o.save();
-    o.beginPath();
-    if (edge === "torn") {
-      let s = receipt.seed;
-      const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-      o.moveTo(L, T + 14);
-      for (let x = L; x <= R; x += 9) o.lineTo(x, T + 4 + rnd() * 22);
-      o.lineTo(R, B - 14);
-      for (let x = R; x >= L; x -= 9) o.lineTo(x, B - 4 - rnd() * 22);
-    } else {
-      o.rect(L, T, RW, RH);
-    }
-    o.closePath();
-    o.save();
-    o.shadowColor = "rgba(0,0,0,.3)"; o.shadowBlur = 34; o.shadowOffsetY = 12;
-    o.fillStyle = paper; o.fill();
-    o.restore();
-    o.clip();
-    grain(o, L, T, RW, RH, 45000, "rgba(0,0,0,.035)", "rgba(255,255,255,.07)");
-    if (texture) texture(o, L, T, RW, RH);
-    o.drawImage(c, 0, 0, W, H, 0, 0, W, H);
-    o.restore();
-    return out;
-  }
-
-  function drawPhotos(g, X0, PW, y, framed) {
-    const PH = Math.round(PW * 3 / 4);
-    photos.forEach(ph => {
-      const img = filter === "bw" ? filmBW(ph) : ph;
-      if (framed) {
-        g.fillStyle = "#151311"; roundRect(g, X0, y, PW, PH, 6); g.fill();
-        g.save(); roundRect(g, X0 + 12, y + 12, PW - 24, PH - 24, 3); g.clip();
-        g.drawImage(img, X0 + 12, y + 12, PW - 24, PH - 24); g.restore();
-      } else {
-        g.drawImage(img, X0, y, PW, PH);
-      }
-      y += PH + (framed ? 24 : 18);
-    });
-    return y;
-  }
-
-  // ---------- 스타일 1: 레드 영수증 ----------
-  function renderRed() {
-    const MONO = '"Courier Prime", "Nanum Gothic Coding", monospace';
-    return makeReceipt({
-      RW: 1000, PAD: 64, MARGIN: 110, paper: "#efe8dc", edge: "straight",
-      texture(o, L, T, RW, RH) {   // 왼쪽 아래 하프톤 얼룩
-        o.fillStyle = INK;
-        const hcx = L + RW * .25, hcy = T + RH - 120, hr = 520;
-        for (let yy = hcy - hr; yy < T + RH; yy += 12)
-          for (let xx = L; xx < hcx + hr; xx += 12) {
-            const dist = Math.hypot((xx - hcx) / 1.4, yy - hcy) / hr;
-            const r = Math.max(0, (1 - dist) * 4.2 * (.5 + .5 * Math.sin(xx * .012 + yy * .02)));
-            if (r > .4) { o.globalAlpha = .28; o.beginPath(); o.arc(xx, yy, r, 0, 7); o.fill(); }
-          }
-        o.globalAlpha = 1;
-      },
-      draw(g, { X0, X1, CX }, y) {
-        const PW = X1 - X0;
-        const text = (t, x, font, align = "left", color = INK) => { g.font = font; g.textAlign = align; g.fillStyle = color; g.fillText(t, x, y); };
-        const dashed = () => { g.save(); g.strokeStyle = INK; g.lineWidth = 4; g.setLineDash([16, 10]); g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke(); g.restore(); };
-        const row = (l, r, font) => {
-          g.font = font; g.fillStyle = INK;
-          g.textAlign = "left"; g.fillText(l, X0, y);
-          g.textAlign = "right"; g.fillText(r, X1, y);
-          const lw = g.measureText(l).width, rw = g.measureText(r).width;
-          g.fillStyle = "rgba(31,28,25,.55)";
-          for (let x = X0 + lw + 18; x < X1 - rw - 14; x += 14) g.fillRect(x, y - 5, 4, 4);
-        };
-        const [date, time] = dateStr();
-        y += 100;
-        text("RECEIPT", X0, '600 44px ' + SANS, "left", RED);
-        text("No. " + receipt.no, X1, '600 44px ' + SANS, "right");
-        y += 150; text("Yongdu Siktak", CX, '128px ' + SCRIPT, "center", RED);
-        y += 56; text("용 두 식 탁", CX, '700 34px ' + KMONO, "center", RED);
-        y += 62; text("/오늘도 맛있게, 오늘도 사랑스럽게/", CX, '30px ' + KMONO, "center");
-        y += 44; dashed();
-        y += 58; text(`DATE: ${date}  ${time}   TABLE ${receipt.table}`, CX, '700 32px ' + MONO, "center");
-        y += 34; dashed();
-        y = drawPhotos(g, X0, PW, y + 46, true);
-        y += 6; dashed();
-        menuRows().forEach(([n, q], i) => { y += i ? 58 : 70; row(n, q, '32px ' + KMONO); });
-        y += 46; dashed();
-        y += 76; text("TOTAL:", X0, '700 50px ' + MONO); text("LOVE ∞", X1, '700 50px ' + MONO, "right");
-        y += 60; dashed();
-        y += 64; text("— TODAY'S LOVE NOTE —", CX, '700 28px ' + MONO, "center", RED);
-        g.font = '60px ' + PEN;
-        wrap(g, "“" + receipt.note + "”", PW - 40).forEach(line => { y += 72; text(line, CX, '60px ' + PEN, "center"); });
-        y += 60;
-        const total = receipt.bars.reduce((s, [w]) => s + w + 4, 0);
-        let bx = CX - total / 2; g.fillStyle = INK;
-        receipt.bars.forEach(([w, on]) => { if (on) g.fillRect(bx, y, w, 120); bx += w + 4; });
-        y += 250;
-        g.save(); g.translate(CX, y); g.rotate(-0.06);
-        g.font = '120px ' + SCRIPT; g.textAlign = "center"; g.fillStyle = RED; g.fillText("Thank You!", 0, 0);
-        g.restore();
-        y += 100;
-        text("용두동 사진관", X0, '700 26px ' + KMONO);
-        text("YONGDU SIKTAK", X1, '700 26px ' + MONO, "right");
-        return y + 60;
-      },
-    });
-  }
-
-  // ---------- 스타일 2: 흑백 찢긴 영수증 ----------
-  function renderMono() {
-    const DOT = '"DotGothic16", "Nanum Gothic Coding", monospace';
-    return makeReceipt({
-      RW: 900, PAD: 70, MARGIN: 150, paper: "#f6f6f3", edge: "torn",
-      draw(g, { X0, X1, CX }, y) {
-        const PW = X1 - X0;
-        const text = (t, x, font, align = "left") => { g.font = font; g.textAlign = align; g.fillStyle = INK; g.fillText(t, x, y); };
-        const dashed = () => { g.save(); g.strokeStyle = "rgba(31,28,25,.7)"; g.lineWidth = 2; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke(); g.restore(); };
-        const row = (l, r) => { text(l, X0 + 20, '34px ' + DOT); text(r, X1 - 20, '34px ' + DOT, "right"); };
-        const [date, time] = dateStr();
-        y += 130; text("YONGDU SIKTAK", CX, '64px ' + DOT, "center");
-        y += 30;
-        const bars = receipt.bars.slice(0, 40), total = bars.reduce((s, [w]) => s + w / 2 + 3, 0);
-        let bx = CX - total / 2; g.fillStyle = INK;
-        bars.forEach(([w, on]) => { if (on) g.fillRect(bx, y, w / 2 + 1, 54); bx += w / 2 + 3; });
-        y += 100; dashed();
-        y = drawPhotos(g, X0, PW, y + 50, false);
-        y += 30; dashed();
-        y += 70; text(`${date} ${time}   TABLE ${receipt.table}   No.${receipt.no}`, CX, '26px ' + DOT, "center");
-        menuRows().forEach(([n, q], i) => { y += i ? 52 : 70; row(n, q); });
-        y += 36; dashed();
-        y += 66; row("Total", "LOVE ∞");
-        y += 52; row("Cash", "웃음 4컷");
-        y += 52; row("Change", "추억 평생");
-        y += 90; text("********", CX, '34px ' + DOT, "center");
-        g.font = '36px ' + KMONO;
-        wrap(g, receipt.note, PW - 80).forEach(line => { y += 60; text(line, CX, '36px ' + KMONO, "center"); });
-        y += 90; text("THANKS FOR EATING", CX, '34px ' + DOT, "center");
-        y += 48; text("WITH US !!", CX, '34px ' + DOT, "center");
-        return y + 150;
-      },
-    });
-  }
-
-  async function render() {
-    try {
-      await Promise.all([
-        '700 30px "Courier Prime"', '30px "Courier Prime"', '700 30px "Nanum Gothic Coding"', '30px "Nanum Gothic Coding"',
-        '60px "Yellowtail"', '600 30px "Inter"', '60px "Nanum Pen Script"', '30px "DotGothic16"',
-      ].map(f => document.fonts.load(f)));
-    } catch (e) {}
-    const out = style === "mono" ? renderMono() : renderRed();
-    resultBlob = await new Promise(r => out.toBlob(r, "image/jpeg", .92));
-    const old = $("resultImg").src;
-    $("resultImg").src = URL.createObjectURL(resultBlob);
-    if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
-  }
-
-  // ---------- 꾸미기 컨트롤 ----------
-  function chipGroup(id, attr, onPick) {
-    document.querySelectorAll(`#${id} .chip`).forEach(b => b.onclick = async () => {
-      document.querySelectorAll(`#${id} .chip`).forEach(x => x.classList.toggle("on", x === b));
-      await onPick(b.dataset[attr]);
-    });
-  }
-  function setBg(i) {
-    bgIdx = i;
-    document.querySelectorAll(".swatch").forEach((s, j) => s.classList.toggle("on", j === i));
-  }
-  chipGroup("styles", "s", async v => { style = v; setBg(v === "mono" ? 3 : 0); await render(); });
-  chipGroup("filters", "f", async v => { filter = v; await render(); });
-
-  BACKGROUNDS.forEach((c, i) => {
-    const b = document.createElement("button");
-    b.className = "swatch" + (i === 0 ? " on" : "");
-    b.style.background = c;
-    b.setAttribute("aria-label", `배경 색 ${i + 1}`);
-    b.onclick = async () => { setBg(i); await render(); };
-    $("swatches").appendChild(b);
-  });
-
-  let typing = null;
-  document.querySelectorAll("#menuInputs input").forEach(inp => inp.oninput = () => {
-    receipt.custom[+inp.dataset.i] = inp.value;
-    clearTimeout(typing);
-    typing = setTimeout(render, 400);
-  });
-
-  $("btnNote").onclick = async () => {
-    let n; do { n = pick(LOVE_NOTES); } while (n === receipt.note && LOVE_NOTES.length > 1);
-    receipt.note = n;
-    await render();
-  };
 
   $("btnSave").onclick = async () => {
     if (!resultBlob) return;
-    const name = `yongdu-receipt-${Date.now()}.jpg`;
-    const file = new File([resultBlob], name, { type: "image/jpeg" });
-    $("saveMsg").textContent = "";
+    const name = `yongdu-receipt-${Date.now()}.jpg`, file = new File([resultBlob], name, { type: "image/jpeg" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "용두동 사진관" }); return; }
-      catch (e) { if (e.name === "AbortError") return; }
+      try { await navigator.share({ files: [file], title: "용두동 사진관" }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(resultBlob);
-    a.download = name;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(resultBlob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    $("saveMsg").textContent = "저장이 안 되면 위 영수증을 길게 눌러 '사진에 저장'을 선택해주세요.";
+    $("saveMsg").textContent = "저장이 안 되면 영수증을 길게 눌러 '사진에 저장'을 선택해주세요.";
   };
-
-  $("btnRetry").onclick = async () => {
-    $("saveMsg").textContent = "";
-    sfx.init();
-    try { await openCamera(); resetShots(); show("sShoot"); sfx.ambientStart(); }
-    catch (e) { show("sStart"); }
+  $("btnRetake").onclick = async () => {
+    order.note = pick(LOVE_NOTES);
+    show("s3"); resetShots(); await openCamera(); sfx.ambientStart();
   };
 })();
 </script>
