@@ -798,18 +798,18 @@ const al = pc.getImageData(0, 0, IW, IH).data;
 const rows = Math.ceil(IH / PITCH), ink = new Array(rows).fill(false);
 for (let r = 0; r < rows; r++) { for (let y = r * PITCH; y < Math.min(IH, r * PITCH + PITCH) && !ink[r]; y++) for (let x = 0; x < IW; x += 3) if (al[(y * IW + x) * 4 + 3] > 0) { ink[r] = true; break; } }
 // 타임라인: 각 줄이 찍히는 시각(ms)
-let t = 320; const at = [], off = [];
+let t = 150; const at = [], off = [];
 let rnd = 7; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
 // 지-직, 지-직: 몇 줄을 한꺼번에 빠르게 찍고 → 잠깐 멈춤 (줄 수·멈춤 길이 매번 다름)
 let burst = 0;
 for (let r = 0; r < rows; r++) {
-if (ink[r] && r > 0 && !ink[r - 1]) { t += 110 + R() * 90; burst = 0; } // 글자 줄 시작에서 숨 고르기
+if (ink[r] && r > 0 && !ink[r - 1]) { t += 60 + R() * 40; burst = 0; }   // 글자 줄 시작에서 숨 고르기
 at.push(t);
 off.push(ink[r] && R() < 0.07 ? (R() < 0.5 ? -1 : 1) * (0.5 + R() * 0.7) : 0); // 가끔 어긋난 채로 남는 줄
 if (!ink[r]) { t += 1.5; continue; }
-if (burst <= 0) { burst = 2 + Math.floor(R() * 6); }                 // 이번에 한꺼번에 찍을 줄 수
-t += 4 + R() * 5; burst--;
-if (burst === 0) t += R() < 0.25 ? 150 + R() * 120 : 45 + R() * 75;   // 멈춤: 짧게 / 가끔 길게
+if (burst <= 0) { burst = 3 + Math.floor(R() * 6); }                 // 이번에 한꺼번에 찍을 줄 수
+t += 3 + R() * 4; burst--;
+if (burst === 0) t += R() < 0.2 ? 90 + R() * 60 : 35 + R() * 25;     // 멈춤: 짧게 / 가끔 길게
 }
 const END = t + 220;
 const k = IH / H; // 원본 px / css px
@@ -825,7 +825,7 @@ const headY = Math.min(H, (done * PITCH) / k);
 for (let r = 0; r < done; r++) {
 if (!ink[r]) continue;
 const age = el - at[r];
-const a = Math.min(1, 0.3 + age / 200);               // 감열 발색: 연하게 → 진하게
+const a = Math.min(1, 0.3 + age / 120);               // 감열 발색: 연하게 → 진하게
 const jx = off[r] + (age < 90 ? (R() - 0.5) * 2 : 0); // 막 찍힌 줄 좌우 떨림 (+ 남는 어긋남)
 ctx.globalAlpha = a;
 ctx.drawImage(img, 0, r * PITCH, IW, PITCH, jx, (r * PITCH) / k, W, PITCH / k);
