@@ -156,6 +156,8 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .storysheet .t2 { margin:0 0 14px; font-size:12px; line-height:18px; color:var(--gray); }
 .storysheet .btn { position:relative; width:100%; }
 .storysheet .link { position:relative; margin-top:6px; }
+.inappbar { position:fixed; left:12px; right:12px; top:10px; z-index:40; padding:9px 12px; border-radius:6px; background:#141414; color:#fff; font:400 11.5px/17px "Noto Sans KR", sans-serif; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,.2); }
+.inappbar b { color:#ffd6de; }
 </style>
 </head>
 <body>
@@ -740,7 +742,7 @@ let current = 's1';
 // 데스크톱(가로 600 초과): 폰 크기로 가운데 표시
 const LAYOUT = {
 s1: { anchor: 680, gaps: [[654, 694, 12], [598, 619, 4]], imgs: [['illust', 9, 78, 354, 222, 'center'], ['titleimg', 28, 293, 250, 229, 'left']] },
-s2: { anchor: 700, gaps: [[144, 162, 8], [328, 404, 16], [646, 734, 16]], pad: [428, 190, 44] },
+s2: { anchor: 700, gaps: [[144, 162, 8], [328, 404, 16], [646, 734, 16]], pad: [428, 190, 90] },
 s3: { anchor: 530, gaps: [[520, 540, 10], [724, 770, 10]], vf: [64, 456, 180] },
 s5: { anchor: 690, gaps: [] },
 };
@@ -755,7 +757,7 @@ const zt = Math.round((h - 256) / 2); ZONE.y = zt;
 const dims = vf.querySelectorAll('.dim');
 dims[0].style.height = zt + 'px'; dims[1].style.top = zt + 256 + 'px'; dims[1].style.height = Math.max(0, h - zt - 256) + 'px';
 const c = vf.querySelectorAll('.crop');
-c[0].style.top = c[1].style.top = zt - 12 + 'px'; c[2].style.top = c[3].style.top = zt + 240 + 'px';
+c[0].style.top = c[1].style.top = Math.max(6, zt - 12) + 'px'; c[2].style.top = c[3].style.top = zt + 240 + 'px';
 $('count').style.top = zt + 38 + 'px';
 const below = h - zt - 256;
 $('guide').style.top = (below >= 34 ? zt + 256 + (below - 17) / 2 : zt + 256 - 30) + 'px';
@@ -763,6 +765,13 @@ $('vflabel').style.top = (zt >= 44 ? 20 : zt + 8) + 'px';
 }
 // d > 0: 늘어난 높이(아래로 내림), d < 0: 모자란 높이(줄임). 실제로 줄인 양을 돌려줌
 function layoutScreen(id, d) {
+if (id === 's5') { // 짧은 폰: 영수증 스토리 영역만 줄이고 버튼 영역은 그대로 → 스크롤 없이 저장·공유
+const SH = 390 * 16 / 9, st = document.querySelector('#s5 .story');
+const k = d < 0 ? Math.max(0.6, (SH + d) / SH) : 1;
+st.style.transformOrigin = '50% 0'; st.style.transform = k < 1 ? `scale(${k})` : '';
+$('tab').style.top = SH * k + Math.max(0, d) + 'px';
+return SH * (1 - k);
+}
 const L = LAYOUT[id]; if (!L) return 0;
 const kids = [...$(id).querySelectorAll(':scope > *')];
 const cuts = []; // [start, end, reduction]
@@ -802,6 +811,7 @@ s = vw / 390;
 const want = Math.ceil(vh / s);
 const squeezed = layoutScreen(current, want - base);
 H = Math.max(base - squeezed, want);
+if (H > want && H / want < 1.18) s = vh / H; // 조금 넘치면 축소(양옆 여백), 많이 넘치면 스크롤
 } else {
 s = current === 's5' ? Math.min(vw / 390, 1.25) : Math.min(vw / 390, vh / 844); H = base;
 layoutScreen(current, 0);
@@ -1229,7 +1239,7 @@ const ink = (fn) => { ctx.save(); ctx.fillStyle = '#333'; ctx.shadowColor = 'rgb
 const cxm = (EDGE.l + EDGE.r) / 2;
 ink(() => { ctx.font = '900 9.5px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('*** 영  수  증 ***', cxm, 13.5); });
 ink(() => { ctx.font = '700 6.6px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'left'; ctx.fillText('[고객용]', 12 + SHIFT, 22.5);
-ctx.textAlign = 'right'; ctx.fillText(`NO.${no}   POS 01`, 252.5 + SHIFT, 22.5); });
+ctx.textAlign = 'right'; ctx.fillText('NO.2026.7.7 POS 01', 252.5 + SHIFT, 22.5); }); // 번호: 피그마 04-2 기준 고정
 const by = toY(201.5);
 if (by != null) ink(() => { ctx.font = '700 6.3px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'center'; ctx.fillText('사업자번호 218-12-02026  ·  대표 용두식탁', cxm, by + 1); });
 })();
@@ -1334,6 +1344,15 @@ let storyBlob = null;
 async function prepareStory() { try { storyBlob = await exportImage(); } catch (_) { storyBlob = null; } }
 const UA = navigator.userAgent, isIOS = /iP(hone|ad|od)/.test(UA) || (/Mac/.test(UA) && 'ontouchend' in document), isAndroid = /Android/.test(UA);
 const inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\//i.test(UA);
+(function escapeInApp() {
+if (!inApp) return;
+const here = location.href;
+if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
+if (isAndroid) { location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+const b = document.createElement('div'); b.className = 'inappbar';
+b.innerHTML = '인스타 스토리로 바로 보내려면 <b>오른쪽 위 ··· → 외부 브라우저에서 열기</b>';
+b.onclick = () => b.remove(); document.body.appendChild(b);
+})();
 function openStoryCamera() {
 const t = Date.now();
 location.href = 'instagram://story-camera';
@@ -1342,11 +1361,14 @@ setTimeout(() => { if (Date.now() - t < 2500 && document.visibilityState === 'vi
 function showStorySheet(blob) {
 const url = URL.createObjectURL(blob), m = $('storysheet');
 m.querySelector('img').src = url; m.classList.add('on');
+const t2 = m.querySelector('.t2');
+if (inApp) t2.innerHTML = '지금은 인스타·카톡 안의 브라우저라 사진을 스토리로 바로 보낼 수 없어요.<br/>저장한 뒤 스토리에서 방금 사진을 골라 주세요. 다음엔 <b>Safari·Chrome</b>에서 열면 스토리로 바로 보내져요.';
 }
 $('storyclose').onclick = () => $('storysheet').classList.remove('on');
 $('storyopen').onclick = () => openStoryCamera();
 $('share').onclick = async () => {
-const blob = storyBlob || await exportImage();
+if (!storyBlob) { toast('이미지를 준비하고 있어요. 1초 뒤 다시 눌러 주세요'); prepareStory(); return; } // 기다렸다 공유하면 iOS가 공유창을 막아요
+const blob = storyBlob;
 const file = new File([blob], 'yongdu-receipt-story.png', { type: 'image/png' });
 if (!inApp && navigator.canShare && navigator.canShare({ files: [file] })) {
 toast(isAndroid ? "공유 목록에서 'Instagram 스토리'를 골라 주세요" : "Instagram을 고른 뒤 '스토리'를 눌러 주세요");
