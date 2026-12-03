@@ -677,6 +677,36 @@ im.onerror = () => res(null); im.src = src;
 [['snow', 15, 15, 3], ['tree', 44, 56, 4], ['holly', 36, 20, 4], ['heart', 28, 24, 4]].forEach(async ([k, w, h, px]) => {
 if (!A[k]) return; const u = await thermalize(A[k], w, h, px); if (u) root.setProperty('--' + k, `url("${u}")`);
 });
+// 빨간 배경: 'LOVE IS ALL' 도트 무늬 (니트처럼 점 글씨 + 점 하트, 줄마다 엇갈림)
+function makeLoveBg() {
+const G = {
+L: ['10000','10000','10000','10000','10000','10000','11111'], O: ['01110','10001','10001','10001','10001','10001','01110'],
+V: ['10001','10001','10001','10001','10001','01010','00100'], E: ['11111','10000','10000','11110','10000','10000','11111'],
+I: ['11111','00100','00100','00100','00100','00100','11111'], S: ['01111','10000','10000','01110','00001','00001','11110'],
+A: ['01110','10001','10001','11111','10001','10001','10001'], ' ': ['000','000','000','000','000','000','000'],
+'♥': ['0110110','1111111','1111111','0111110','0011100','0001000','0000000'],
+};
+const W = 390, H = 390 * 16 / 9, S = 3, c = document.createElement('canvas'); c.width = W * S; c.height = Math.round(H * S);
+const x = c.getContext('2d'); x.scale(S, S);
+x.fillStyle = '#b40c26'; x.fillRect(0, 0, W, H);
+let seed = 3; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+for (let n = 0; n < 2600; n++) { x.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${(R() * 0.05).toFixed(3)})`; x.fillRect(R() * W, R() * H, 1.2, 1.2); } // 니트 결
+const P = 2.6, DOT = 1.9, phrase = 'LOVE IS ALL ♥ ';
+const glyphW = (ch) => G[ch][0].length;
+const phraseW = [...phrase].reduce((w, ch) => w + (glyphW(ch) + 1) * P, 0);
+const drawText = (str, x0, y0, col) => { x.fillStyle = col; let cx = x0; for (const ch of str) { const g = G[ch]; g.forEach((row, ry) => [...row].forEach((v, rx) => { if (v === '1') x.fillRect(cx + rx * P, y0 + ry * P, DOT, DOT); })); cx += (g[0].length + 1) * P; } };
+const ROW = 46;
+for (let r = 0, y = 12; y < H; r++, y += ROW) {
+const off = -((r * phraseW * 0.37) % phraseW);
+for (let xx = off; xx < W; xx += phraseW) drawText(phrase, xx, y, 'rgba(255,214,222,.42)');
+x.fillStyle = 'rgba(255,214,222,.2)'; for (let xx = (r % 2) * 3; xx < W; xx += 6) x.fillRect(xx, y + 7 * P + 9, 1.4, 1.4);      // 점선
+const hy = y + 7 * P + 15; for (let xx = 18 + (r % 2) * 32; xx < W; xx += 64) drawText('♥', xx, hy, 'rgba(255,214,222,.24)'); // 작은 점 하트
+}
+const vg = x.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,6,.35)');
+x.fillStyle = vg; x.fillRect(0, 0, W, H);
+return c.toDataURL('image/jpeg', 0.9);
+}
+A.redbg = makeLoveBg(); root.setProperty('--redbg', `url("${A.redbg}")`);
 if (A.illust) $('illust').src = A.illust;
 if (A.title) $('titleimg').src = A.title;
 /* ---------------- 상태 ---------------- */
