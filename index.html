@@ -52,8 +52,8 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .signlabel { left:28px; top:404px; font-size:11px; font-weight:700; }
 .pad { left:28px; top:428px; width:334px; height:190px; background:#fff; border-radius:4px; }
 .pad .frame { position:absolute; inset:0; border:1.5px dashed var(--ink); border-radius:4px; pointer-events:none; }
-.pad .x { position:absolute; left:18px; top:128px; font:700 18px "Space Mono", monospace; pointer-events:none; }
-.pad .line { position:absolute; left:44px; top:150px; width:272px; height:2px; background:var(--ink); pointer-events:none; }
+.pad .x { position:absolute; left:18px; bottom:35px; font:700 18px "Space Mono", monospace; pointer-events:none; }
+.pad .line { position:absolute; left:44px; bottom:38px; width:272px; height:2px; background:var(--ink); pointer-events:none; }
 .pad canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
 .pad .erase { position:absolute; right:10px; top:6px; font-size:11px; color:var(--gray); background:none; border:0; padding:6px; cursor:pointer; z-index:2; }
 .hint { left:28px; top:632px; font-size:12px; color:var(--red); }
@@ -614,18 +614,84 @@ const TOTAL_CUTS = 4;
 /* ---------------- 화면 맞춤 ---------------- */
 const stage = $('stage'), holder = $('holder'), board = $('board');
 let current = 's1';
+// 폰: 가로를 꽉 채움. 화면이 길면 아래쪽 버튼을 맨 아래로, 짧으면 여백·이미지·서명칸·뷰파인더를 줄여 한 화면에 맞춤
+// 데스크톱(가로 600 초과): 폰 크기로 가운데 표시
+const LAYOUT = {
+s1: { anchor: 680, gaps: [[654, 694, 12], [598, 619, 4]], imgs: [['illust', 9, 78, 354, 222, 'center'], ['titleimg', 28, 293, 250, 229, 'left']] },
+s2: { anchor: 700, gaps: [[144, 162, 8], [328, 404, 16], [646, 734, 16]], pad: [428, 190, 44] },
+s3: { anchor: 530, gaps: [[520, 540, 10], [724, 770, 10]], vf: [64, 456, 180] },
+};
+function origTop(el) {
+if (el.dataset.top == null) { const t = parseFloat(getComputedStyle(el).top); el.dataset.top = isNaN(t) ? '' : String(t); }
+return parseFloat(el.dataset.top);
+}
+function layoutVF(h) {
+VFH = h;
+const vf = $('vf'); vf.style.height = h + 'px';
+const zt = Math.round((h - 256) / 2); ZONE.y = zt;
+const dims = vf.querySelectorAll('.dim');
+dims[0].style.height = zt + 'px'; dims[1].style.top = zt + 256 + 'px'; dims[1].style.height = Math.max(0, h - zt - 256) + 'px';
+const c = vf.querySelectorAll('.crop');
+c[0].style.top = c[1].style.top = zt - 12 + 'px'; c[2].style.top = c[3].style.top = zt + 240 + 'px';
+$('count').style.top = zt + 38 + 'px';
+const below = h - zt - 256;
+$('guide').style.top = (below >= 34 ? zt + 256 + (below - 17) / 2 : zt + 256 - 30) + 'px';
+$('vflabel').style.top = (zt >= 44 ? 20 : zt + 8) + 'px';
+}
+// d > 0: 늘어난 높이(아래로 내림), d < 0: 모자란 높이(줄임). 실제로 줄인 양을 돌려줌
+function layoutScreen(id, d) {
+const L = LAYOUT[id]; if (!L) return 0;
+const kids = [...$(id).querySelectorAll(':scope > *')];
+const cuts = []; // [start, end, reduction]
+let need = Math.max(0, -d);
+if (need) {
+const slack = L.gaps.map(([a, b, m]) => Math.max(0, b - a - m)), tot = slack.reduce((x, y) => x + y, 0);
+const r = Math.min(need, tot);
+L.gaps.forEach(([a, b], k) => { if (tot) cuts.push([a, b, r * slack[k] / tot]); });
+need -= r;
+}
+let imgK = 1, padCut = 0, vfCut = 0;
+if (L.imgs && need) { const hsum = L.imgs.reduce((x, im) => x + im[4], 0); imgK = Math.max(0.55, 1 - need / hsum); L.imgs.forEach((im) => cuts.push([im[2], im[2] + im[4], im[4] * (1 - imgK)])); need -= hsum * (1 - imgK); }
+if (L.pad && need) { padCut = Math.min(need, L.pad[2]); cuts.push([L.pad[0], L.pad[0] + L.pad[1], padCut]); need -= padCut; }
+if (L.vf && need) { vfCut = Math.min(need, L.vf[2]); cuts.push([L.vf[0], L.vf[0] + L.vf[1], vfCut]); need -= vfCut; }
+const shift = (t) => cuts.reduce((acc, [a, b, r]) => acc + (t >= b ? r : t > a ? r * (t - a) / (b - a) : 0), 0);
+const grow = Math.max(0, d);
+kids.forEach((el) => {
+const t = origTop(el); if (isNaN(t)) return;
+let nt = t - shift(t);
+if (grow && t >= L.anchor) nt += grow;
+el.style.top = nt + 'px';
+});
+if (L.imgs) L.imgs.forEach(([idn, x, y, w, h, al]) => { const el = $(idn); el.style.width = w * imgK + 'px'; el.style.height = h * imgK + 'px'; el.style.left = (al === 'center' ? x + w * (1 - imgK) / 2 : x) + 'px'; });
+if (L.pad) { const pd = document.querySelector('#' + id + ' .pad'); pd.style.height = L.pad[1] - padCut + 'px'; }
+if (L.vf) layoutVF(L.vf[1] - vfCut);
+// 많이 줄였을 때 버튼과 겹치는 장식 눈송이는 숨김
+kids.forEach((el) => { if (el.classList.contains('snow') && origTop(el) >= 680 && origTop(el) < 734) el.style.display = d < -20 ? 'none' : ''; });
+return Math.max(0, -d) - need;
+}
 function fit() {
-const tall = current === 's5';
-const h = tall ? 1138 : 844;
+const base = current === 's5' ? 1138 : 844;
 const vw = window.innerWidth, vh = window.innerHeight;
-const s = tall ? Math.min(vw / 390, 1.25) : Math.min(vw / 390, vh / 844);
+const phone = vw <= 600;
+let s, H;
+if (phone) {
+s = vw / 390;
+const want = Math.ceil(vh / s);
+const squeezed = layoutScreen(current, want - base);
+H = Math.max(base - squeezed, want);
+} else {
+s = current === 's5' ? Math.min(vw / 390, 1.25) : Math.min(vw / 390, vh / 844); H = base;
+layoutScreen(current, 0);
+}
 board.style.transform = `scale(${s})`;
-board.style.height = h + 'px';
+board.style.height = H + 'px';
+$(current).style.height = H + 'px';
 holder.style.width = 390 * s + 'px';
-holder.style.height = h * s + 'px';
-stage.classList.toggle('scroll', tall);
-stage.style.alignItems = !tall && h * s < vh ? 'center' : 'flex-start';
+holder.style.height = H * s + 'px';
+stage.classList.toggle('scroll', H * s > vh + 1);
+stage.style.alignItems = !phone && H * s < vh ? 'center' : 'flex-start';
 document.body.style.background = { s3: '#141414', s5: '#a50b22' }[current] || '#efede6';
+if (current === 's2' && typeof pad !== 'undefined') pad._resize();
 }
 window.addEventListener('resize', () => { fit(); pad && pad._resize(); });
 function go(id) {
@@ -661,6 +727,7 @@ go('s3');
 const video = $('video');
 let stream = null, busy = false, camOK = false;
 const ZONE = { x: 0, y: 100, w: 342, h: 256 };
+let VFH = 456;
 function drawCuts() {
 const box = $('cuts'); box.innerHTML = '';
 for (let i = 0; i < TOTAL_CUTS; i++) {
@@ -703,8 +770,8 @@ const c = document.createElement('canvas'); c.width = 960; c.height = 720;
 const x = c.getContext('2d');
 if (camOK && video.videoWidth) {
 const vw = video.videoWidth, vh = video.videoHeight;
-const s = Math.max(342 / vw, 456 / vh);
-const ox = (342 - vw * s) / 2, oy = (456 - vh * s) / 2;
+const s = Math.max(342 / vw, VFH / vh);
+const ox = (342 - vw * s) / 2, oy = (VFH - vh * s) / 2;
 const sx = (ZONE.x - ox) / s, sy = (ZONE.y - oy) / s, sw = ZONE.w / s, sh = ZONE.h / s;
 x.translate(960, 0); x.scale(-1, 1); // 셀피 미러 그대로
 x.drawImage(video, vw - sx - sw, sy, sw, sh, 0, 0, 960, 720);
