@@ -140,7 +140,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <section class="screen paperbg" id="s2">
 <div class="topbar">
 <button class="back" data-go="s1" aria-label="뒤로">←</button>
-<span class="step mono">STEP 02 / 05</span>
+<span class="step mono">STEP 02 / 04</span>
 </div>
 <h1 class="title">오늘의 식사를<br/>계산할게요</h1>
 <i class="px holly" style="left:322px;top:84px"></i>
@@ -169,7 +169,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <!-- 03 촬영 -->
 <section class="screen" id="s3">
 <div class="topbar">
-<span class="step mono" style="left:0;right:auto">STEP 03 / 05</span>
+<span class="step mono" style="left:0;right:auto">STEP 03 / 04</span>
 <span class="cutno dot" id="cutno">CUT 1 / 4</span>
 </div>
 <div class="abs vf" id="vf">
@@ -730,7 +730,7 @@ const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.
 state.cuts.push(grabFrame(state.cuts.length));
 drawCuts();
 busy = false; $('shutter').disabled = false;
-if (state.cuts.length >= TOTAL_CUTS) { $('shutter').disabled = true; await wait(700); state.picked = 0; go('s4'); }
+if (state.cuts.length >= TOTAL_CUTS) { $('shutter').disabled = true; await wait(700); state.picked = 0; go('s5'); }
 };
 $('retake').onclick = () => { if (busy) return; state.cuts = []; drawCuts(); $('shutter').disabled = false; };
 $('filter').onclick = () => { const on = video.classList.toggle('thermal'); state.thermal = on; $('filter').classList.toggle('on', on); };
@@ -822,19 +822,27 @@ const px = ctx.getImageData((PHOTO.x + 30) * dpr, (PHOTO.y - 4) * dpr, 1, 1).dat
 paperCol = `rgb(${px[0]},${px[1]},${px[2]})`;
 }
 ctx.fillStyle = paperCol; ctx.fillRect(PHOTO.x - 1, PHOTO.y - 1, PHOTO.w + 2, PHOTO.h + 2);
-if (picked) {
+// 4컷을 2×2 로 인쇄
+const GAP = 3, CW2 = (PHOTO.w - GAP) / 2, CH2 = (PHOTO.h - GAP) / 2;
+const tag = (text, x, y, red) => {
+ctx.font = '700 6.5px "Space Mono", monospace'; ctx.textBaseline = 'middle';
+const w = ctx.measureText(text).width + 6;
+ctx.fillStyle = red ? '#C8102E' : '#fff'; ctx.fillRect(x, y, w, 10);
+if (!red) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.7; ctx.strokeRect(x, y, w, 10); }
+ctx.fillStyle = red ? '#fff' : '#1a1a1a'; ctx.fillText(text, x + 3, y + 5.3);
+};
+for (let i = 0; i < TOTAL_CUTS; i++) {
+const cut = state.cuts[i]; if (!cut) continue;
+const cx = PHOTO.x + (i % 2) * (CW2 + GAP), cy = PHOTO.y + Math.floor(i / 2) * (CH2 + GAP);
 const img = state.thermal
-? ditherPhoto(picked.canvas, Math.round(PHOTO.w * 1.5), Math.round(PHOTO.h * 1.5))
-: colorPrint(picked.canvas, Math.round(PHOTO.w * dpr), Math.round(PHOTO.h * dpr));
+? ditherPhoto(cut.canvas, Math.round(CW2 * 1.5), Math.round(CH2 * 1.5))
+: colorPrint(cut.canvas, Math.round(CW2 * dpr), Math.round(CH2 * dpr));
 ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
-ctx.drawImage(img, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h); ctx.restore();
+ctx.drawImage(img, cx, cy, CW2, CH2); ctx.restore();
+const isPick = false;
+if (isPick) { ctx.strokeStyle = '#C8102E'; ctx.lineWidth = 2; ctx.strokeRect(cx + 1, cy + 1, CW2 - 2, CH2 - 2); }
+tag('0' + (i + 1) + (isPick ? '  PICKED' : ''), cx + 4, cy + CH2 - 14, isPick);
 }
-ctx.font = '700 7px "Space Mono", monospace';
-const label = `CUT 0${state.picked + 1} / 0${TOTAL_CUTS}  PICKED`;
-const lw = ctx.measureText(label).width + 8;
-ctx.fillStyle = '#fff'; ctx.fillRect(PHOTO.x + 5, PHOTO.y + PHOTO.h - 15, lw, 11);
-ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(PHOTO.x + 5, PHOTO.y + PHOTO.h - 15, lw, 11);
-ctx.fillStyle = '#1a1a1a'; ctx.textBaseline = 'middle'; ctx.fillText(label, PHOTO.x + 9, PHOTO.y + PHOTO.h - 9.3);
 const sig = state.signature || JSON.parse(sessionStorage.getItem('yongdu.signature') || 'null');
 if (sig) YongduSignature.renderMarkerSignature(ctx, sig, Object.assign({ resolution: dpr }, SIGN));
 return canvas;
