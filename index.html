@@ -714,7 +714,7 @@ for (let n = 0; n < 1400; n++) { x.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '25
 const P = 3.2, DOT = 2.3, word = 'LOVE IS ALL';
 const glyphW = (ch) => G[ch][0].length;
 const wordW = [...word].reduce((w, ch) => w + (glyphW(ch) + 1) * P, 0), GAP = 34;
-const drawText = (str, x0, y0, col, p = P, dot = DOT) => { x.fillStyle = col; let cx = x0; for (const ch of str) { const g = G[ch]; g.forEach((row, ry) => [...row].forEach((v, rx) => { if (v === '1') x.fillRect(cx + rx * p, y0 + ry * p, dot, dot); })); cx += (g[0].length + 1) * p; } };
+const drawText = (str, x0, y0, col, p = P) => { x.fillStyle = col; let cx = x0; const q = p / 3, d = q * 0.78; for (const ch of str) { const g = G[ch]; g.forEach((row, ry) => [...row].forEach((v, rx) => { if (v !== '1') return; for (let a = 0; a < 3; a++) for (let b2 = 0; b2 < 3; b2++) { if (R() < 0.05) continue; x.globalAlpha = 0.75 + R() * 0.25; x.fillRect(cx + rx * p + b2 * q, y0 + ry * p + a * q, d, d); } x.globalAlpha = 1; })); cx += (g[0].length + 1) * p; } }; // 영수증 도트: 픽셀 1칸 = 3×3 감열 점
 const ROW = 104;
 for (let r = 0, y = 14; y < H; r++, y += ROW) {
 const off = r % 2 ? -(wordW + GAP) / 2 : 0;
