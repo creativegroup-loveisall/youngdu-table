@@ -690,17 +690,18 @@ const W = 390, H = 390 * 16 / 9, S = 3, c = document.createElement('canvas'); c.
 const x = c.getContext('2d'); x.scale(S, S);
 x.fillStyle = '#b40c26'; x.fillRect(0, 0, W, H);
 let seed = 3; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-for (let n = 0; n < 2600; n++) { x.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${(R() * 0.05).toFixed(3)})`; x.fillRect(R() * W, R() * H, 1.2, 1.2); } // 니트 결
-const P = 2.6, DOT = 1.9, phrase = 'LOVE IS ALL ♥ ';
+for (let n = 0; n < 1400; n++) { x.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${(R() * 0.035).toFixed(3)})`; x.fillRect(R() * W, R() * H, 1.2, 1.2); } // 아주 옅은 니트 결
+// 깔끔하게: 큰 점 글씨 한 줄 → 점선 → (줄 사이) 점 하트 드문드문
+const P = 3.2, DOT = 2.3, word = 'LOVE IS ALL';
 const glyphW = (ch) => G[ch][0].length;
-const phraseW = [...phrase].reduce((w, ch) => w + (glyphW(ch) + 1) * P, 0);
-const drawText = (str, x0, y0, col) => { x.fillStyle = col; let cx = x0; for (const ch of str) { const g = G[ch]; g.forEach((row, ry) => [...row].forEach((v, rx) => { if (v === '1') x.fillRect(cx + rx * P, y0 + ry * P, DOT, DOT); })); cx += (g[0].length + 1) * P; } };
-const ROW = 46;
-for (let r = 0, y = 12; y < H; r++, y += ROW) {
-const off = -((r * phraseW * 0.37) % phraseW);
-for (let xx = off; xx < W; xx += phraseW) drawText(phrase, xx, y, 'rgba(255,214,222,.42)');
-x.fillStyle = 'rgba(255,214,222,.2)'; for (let xx = (r % 2) * 3; xx < W; xx += 6) x.fillRect(xx, y + 7 * P + 9, 1.4, 1.4);      // 점선
-const hy = y + 7 * P + 15; for (let xx = 18 + (r % 2) * 32; xx < W; xx += 64) drawText('♥', xx, hy, 'rgba(255,214,222,.24)'); // 작은 점 하트
+const wordW = [...word].reduce((w, ch) => w + (glyphW(ch) + 1) * P, 0), GAP = 34;
+const drawText = (str, x0, y0, col, p = P, dot = DOT) => { x.fillStyle = col; let cx = x0; for (const ch of str) { const g = G[ch]; g.forEach((row, ry) => [...row].forEach((v, rx) => { if (v === '1') x.fillRect(cx + rx * p, y0 + ry * p, dot, dot); })); cx += (g[0].length + 1) * p; } };
+const ROW = 104;
+for (let r = 0, y = 14; y < H; r++, y += ROW) {
+const off = r % 2 ? -(wordW + GAP) / 2 : 0;
+for (let xx = off - 8; xx < W; xx += wordW + GAP) drawText(word, xx, y, 'rgba(255,214,222,.34)');
+x.fillStyle = 'rgba(255,214,222,.16)'; for (let xx = 2; xx < W; xx += 7) x.fillRect(xx, y + 7 * P + 12, 2.6, 1.2);                 // 점선
+const hy = y + ROW / 2 + 12; for (let xx = 30 + (r % 2) * 48; xx < W; xx += 96) drawText('♥', xx, hy, 'rgba(255,214,222,.22)', 1.8, 1.4); // 점 하트
 }
 const vg = x.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,6,.35)');
 x.fillStyle = vg; x.fillRect(0, 0, W, H);
@@ -1035,8 +1036,8 @@ const SHIFT = 10;                                      // 원본 내용(가운�
 const GRID = { x: 12 + SHIFT, w: 242, cellH: 86, gap: 4, pad: 2 };   // 점선·글자 폭에 맞춤
 const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
-{ paper: 30, header: true }, // 맨 위: 영 수 증 · [고객용] · 번호 (실제 영수증 고증)
-{ src: [40, 130], scale: 0.8 }, // 일러스트 (80% 크기로 가운데)
+{ paper: 26, header: true }, // 맨 위: 영 수 증 · [고객용] · 번호 (실제 영수증 고증)
+{ src: [40, 130], scale: 0.72 }, // 일러스트 (72% 크기로 가운데)
 [145, 204],      // @yongdutable + 문구 + 주소·전화 (+ 사업자 줄 자리)
 [204, 300],      // 점선 + CHRISTMAS PHOTO RECEIPT + DATE·TIME·TABLE·GUESTS
 [303, 312],      // 점선
@@ -1045,14 +1046,14 @@ const SEGS = [                                         // [원본 시작, 원본
 [539, 600],      // 메뉴 4줄
 [606, 640],      // 점선 + TOTAL
 { paper: 10 },   // 서명이 TOTAL 을 덮지 않게 여백
-[755, 811],      // 서명 줄 + SIGNATURE
+[760, 811],      // 서명 줄 + SIGNATURE
 [850, 930],      // 바코드 + 안내 문구 + 원래의 찢어진 아래 끝
 ];
 let RH = 0; const MAP = [];                            // 원본 y → 새 y 변환용
 SEGS.forEach((g) => { const h = Array.isArray(g) ? g[1] - g[0] : g.src ? Math.round((g.src[1] - g.src[0]) * g.scale) : g.paper; MAP.push({ g, y: RH, h }); RH += h; });
 const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= m.g[0] && srcY < m.g[1]); return m ? m.y + srcY - m.g[0] : null; };
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
-const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 166, maxHeight: 46, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
+const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 166, maxHeight: 42, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
 // 프린터+영수증을 스토리 안에서 최대한 크게: 위 16px, 아래 10px 여백
 const PRINT_TOP = 16, PRINT_BOTTOM = 10;
@@ -1206,9 +1207,9 @@ ctx.putImageData(im, 0, 0);
 const now = new Date(), no = String(1000 + ((now.getHours() * 60 + now.getMinutes()) * 7) % 9000).padStart(4, '0');
 const ink = (fn) => { ctx.save(); ctx.fillStyle = '#333'; ctx.shadowColor = 'rgba(30,30,30,.5)'; ctx.shadowBlur = 0.5; fn(); ctx.restore(); };
 const cxm = (EDGE.l + EDGE.r) / 2;
-ink(() => { ctx.font = '900 9.5px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('*** 영  수  증 ***', cxm, 15.5); });
-ink(() => { ctx.font = '700 6.6px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'left'; ctx.fillText('[고객용]', 12 + SHIFT, 25.5);
-ctx.textAlign = 'right'; ctx.fillText(`NO.${no}   POS 01`, 252.5 + SHIFT, 25.5); });
+ink(() => { ctx.font = '900 9.5px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('*** 영  수  증 ***', cxm, 13.5); });
+ink(() => { ctx.font = '700 6.6px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'left'; ctx.fillText('[고객용]', 12 + SHIFT, 22.5);
+ctx.textAlign = 'right'; ctx.fillText(`NO.${no}   POS 01`, 252.5 + SHIFT, 22.5); });
 const by = toY(201.5);
 if (by != null) ink(() => { ctx.font = '700 6.3px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'center'; ctx.fillText('사업자번호 218-12-02026  ·  대표 용두식탁', cxm, by + 1); });
 })();
@@ -1292,7 +1293,7 @@ const src = $('receipt'), rk = src.width / RW;
 const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
 const cx2 = cut.getContext('2d'); cx2.drawImage(src, 0, 0);
 // 위아래 끝은 커터로 자른 것처럼 곧게 (찢어진 모양 없음)
-const MARGIN_X = 14, MARGIN_Y = 10, sc = Math.min((W - MARGIN_X * 2) / RW, (H - MARGIN_Y * 2) / RH);
+const MARGIN_X = 10, MARGIN_Y = 4, sc = Math.min((W - MARGIN_X * 2) / RW, (H - MARGIN_Y * 2) / RH);
 const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - rh) / 2;
 x.save(); x.shadowColor = 'rgba(40,0,8,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 4;
 x.drawImage(cut, rx, ry, rw, rh); x.restore();
