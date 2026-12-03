@@ -35,6 +35,8 @@ body { font-family:"Noto Sans KR", system-ui, sans-serif; color:var(--ink); -web
 .btn.solid { background:var(--ink); color:#fff; }
 .btn.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink); }
 .btn:disabled { opacity:.3; pointer-events:none; }
+.btn.off { opacity:.3; }
+.bill.need .meta .edit { animation:needmenu .5s 2; } @keyframes needmenu { 50% { opacity:.2; } }
 .link { position:absolute; background:none; border:0; padding:6px 4px; font:400 13px "Noto Sans KR", sans-serif; color:var(--gray); cursor:pointer; }
 .topbar { position:absolute; left:24px; top:28px; width:342px; height:20px; }
 .back { position:absolute; left:-6px; top:-6px; width:32px; height:32px; background:none; border:0; font:700 16px "Space Mono", monospace; color:var(--ink); cursor:pointer; text-align:left; padding:4px 6px; }
@@ -52,7 +54,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .dottitle canvas { position:absolute; left:0; top:0; display:none; }
 .dottitle.ready .txt { visibility:hidden; }
 .dottitle.ready canvas { display:block; }
-.bill { left:28px; top:187px; width:334px; height:166px; background:#fbfaf6; padding:18px 20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+.bill { left:28px; top:192px; width:334px; height:166px; background:#fbfaf6; padding:18px 20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
 /* 찢어진 감열지 위·아래 끝 */
 .bill::before, .bill::after { content:""; position:absolute; left:0; right:0; height:6px; background-repeat:repeat-x; background-size:8px 6px; }
 .bill::before { top:-6px; background-image:linear-gradient(135deg, transparent 50%, #fbfaf6 50%), linear-gradient(225deg, transparent 50%, #fbfaf6 50%); background-position:0 0, 4px 0; background-size:8px 6px; }
@@ -208,7 +210,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <div class="row total"><span>TOTAL [ LOVE ]</span><span>FOREVER</span></div>
 </div>
 <i class="px snow" style="left:300px;top:130px"></i>
-<div class="abs signlabel mono" style="top:165px">RECIPE · 사랑하는 이와 어떤 식사를 하셨나요?</div>
+<div class="abs signlabel mono" style="top:158px">RECIPE · 사랑하는 이와 어떤 식사를 하셨나요?</div>
 <i class="px snow" style="left:352px;top:680px"></i><i class="px snow" style="left:30px;top:690px"></i>
 <div class="abs signlabel mono">SIGNATURE · 사랑하는 이에게 메모를 남겨주세요.</div>
 <div class="abs pad">
@@ -219,7 +221,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 </div>
 <div class="abs hint">♥ 여기 쓴 글씨만 영수증에 빨간 펜으로 그대로 찍혀요</div>
 <button class="btn ghost" style="left:28px;top:734px;width:108px" id="rewrite">다시 쓰기</button>
-<button class="btn solid" style="left:144px;top:734px;width:218px" id="signed" disabled>서명 완료 · 촬영하기</button>
+<button class="btn solid off" style="left:144px;top:734px;width:218px" id="signed">서명 완료 · 촬영하기</button>
 </section>
 <!-- 03 촬영 -->
 <section class="screen" id="s3">
@@ -749,7 +751,7 @@ let current = 's1';
 // 데스크톱(가로 600 초과): 폰 크기로 가운데 표시
 const LAYOUT = {
 s1: { anchor: 680, gaps: [[654, 694, 12], [598, 619, 4]], imgs: [['illust', 9, 78, 354, 222, 'center'], ['titleimg', 28, 293, 250, 229, 'left']] },
-s2: { anchor: 700, gaps: [[144, 165, 8], [353, 404, 24], [646, 734, 12]], pad: [428, 190, 70] },
+s2: { anchor: 700, gaps: [[144, 158, 6], [358, 404, 22], [646, 734, 12]], pad: [428, 190, 70] },
 s3: { anchor: 530, gaps: [[520, 540, 10], [724, 770, 10]], vf: [64, 456, 180] },
 s5: { anchor: 690, gaps: [] },
 };
@@ -804,6 +806,7 @@ if (grow && t >= L.anchor) nt += grow;
 el.style.top = nt + 'px';
 });
 if (L.imgs) L.imgs.forEach(([idn, x, y, w, h, al]) => { const el = $(idn); el.style.width = w * imgK + 'px'; el.style.height = h * imgK + 'px'; el.style.left = (al === 'center' ? x + w * (1 - imgK) / 2 : x) + 'px'; });
+if (id === 's1') { const cv = $('titlecv'), ti = $('titleimg'); for (const k of ['left', 'top', 'width', 'height']) cv.style[k] = ti.style[k]; } // 인쇄 중인 제목도 같은 크기
 if (L.pad) { const pd = document.querySelector('#' + id + ' .pad'); pd.style.height = L.pad[1] - padCut + 'px'; }
 if (L.vf) layoutVF(L.vf[1] - vfCut);
 // 많이 줄였을 때 버튼과 겹치는 장식 눈송이는 숨김
@@ -852,7 +855,7 @@ document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click'
 
 let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
-function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; state.menu = null; pad.clear(); document.querySelectorAll('#s2 input.menu').forEach((el) => { el.value = ''; }); }
+function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; state.menu = null; pad.clear(); document.querySelectorAll('#s2 input.menu').forEach((el) => { el.value = ''; }); updateSigned(); }
 /* ---------------- 01 제목 인쇄 애니메이션 ---------------- */
 // 도트 제목을 도트 프린터처럼 글자 하나씩 '타다닥' 찍음: 식·사·는 / 맛·있·게 / 하·셨·나·요·?
 let titleRun = 0;
@@ -862,6 +865,7 @@ if (!img.complete || !img.naturalWidth) await new Promise((r) => { img.onload = 
 if (!img.naturalWidth || run !== titleRun) return;
 const W = 250, H = 229, dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
 cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block';
+for (const k of ['left', 'top', 'width', 'height']) cv.style[k] = img.style[k] || getComputedStyle(img)[k]; // 캔버스를 제목 이미지와 같은 크기·위치로
 const ctx = cv.getContext('2d');
 const IW = img.naturalWidth, IH = img.naturalHeight, k = IH / H;
 const probe = document.createElement('canvas'); probe.width = IW; probe.height = IH;
@@ -950,13 +954,20 @@ else dotTitle($('title2'));
 /* ---------------- 02 서명 ---------------- */
 const pad = new YongduSignature.SignaturePad($('padcanvas'), {
 color: '#C8102E', minWidth: 1.6, maxWidth: 3.2,
-onChange: () => { $('signed').disabled = pad.isEmpty(); },
+onChange: () => updateSigned(),
 });
+// 메뉴를 하나 이상 쓰고 서명까지 해야 다음으로
+const menuInputs = () => [...document.querySelectorAll('#s2 input.menu')];
+const hasMenu = () => menuInputs().some((el) => el.value.trim());
+function updateSigned() { $('signed').classList.toggle('off', !(hasMenu() && !pad.isEmpty())); }
+menuInputs().forEach((el) => el.addEventListener('input', updateSigned));
 $('erase').onclick = () => pad.clear();
 ['contextmenu', 'selectstart', 'dragstart'].forEach((ev) => document.querySelector('#s2 .pad').addEventListener(ev, (e) => e.preventDefault())); // 서명칸 길게 눌러도 복사·선택 메뉴 없음
 document.querySelectorAll('#s2 input.menu').forEach((el, k, all) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); (all[k + 1] || el).focus(); if (!all[k + 1]) el.blur(); } }));
 $('rewrite').onclick = () => pad.clear();
 $('signed').onclick = () => {
+if (!hasMenu()) { toast('오늘 먹은 메뉴를 먼저 써 주세요'); const b = document.querySelector('#s2 .bill'); b.classList.remove('need'); void b.offsetWidth; b.classList.add('need'); menuInputs()[0].focus(); return; }
+if (pad.isEmpty()) { toast('서명란에 메모를 남겨 주세요'); return; }
 state.signature = pad.getData();
 state.menu = [...document.querySelectorAll('#s2 input.menu')].map((el) => el.value.trim() || el.placeholder);
 try { sessionStorage.setItem('yongdu.signature', JSON.stringify(state.signature)); } catch (_) {}
@@ -1336,8 +1347,8 @@ const src = $('receipt'), rk = src.width / RW;
 const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
 const cx2 = cut.getContext('2d'); cx2.drawImage(src, 0, 0);
 // 위아래 끝은 커터로 자른 것처럼 곧게 (찢어진 모양 없음)
-const MARGIN_X = 10, MARGIN_Y = 4, sc = Math.min((W - MARGIN_X * 2) / RW, (H - MARGIN_Y * 2) / RH);
-const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - rh) / 2;
+const TOP = 17, BLEED = 9, MAXW = 289.8, sc = Math.min(MAXW / RW, (H - TOP + BLEED) / RH); // 피그마 04-2 위치
+const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = TOP;
 x.save(); x.shadowColor = 'rgba(40,0,8,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 4;
 x.drawImage(cut, rx, ry, rw, rh); x.restore();
 return new Promise((res) => c.toBlob(res, 'image/png'));
