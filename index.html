@@ -1266,7 +1266,7 @@ ink(() => { ctx.font = '900 9.5px "Noto Sans KR", sans-serif'; ctx.textAlign = '
 ink(() => { ctx.font = '700 6.6px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'left'; ctx.fillText('[고객용]', 12 + SHIFT, 22.5);
 ctx.textAlign = 'right'; ctx.fillText('NO.2026.7.7 POS 01', 252.5 + SHIFT, 22.5); }); // 번호: 피그마 04-2 기준 고정
 const by = toY(201.5);
-if (by != null) ink(() => { ctx.font = '700 6.3px "Space Mono", "Noto Sans KR", monospace'; ctx.textAlign = 'center'; ctx.fillText('사업자번호 218-12-02026  ·  대표 용두식탁', cxm, by + 1); });
+// 사업자번호·대표 줄은 넣지 않음
 })();
 ctx.clearRect(0, 0, EDGE.l, RH); ctx.clearRect(EDGE.r, 0, RW - EDGE.r, RH); // 양옆을 곧게
 } else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(EDGE.l, 0, EDGE.r - EDGE.l, RH); }
