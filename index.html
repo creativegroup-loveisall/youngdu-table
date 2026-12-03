@@ -49,6 +49,9 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #titlecv { position:absolute; left:28px; top:293px; width:250px; height:229px; pointer-events:none; }
 #s1.printing-title #titleimg { visibility:hidden; }
 /* 02 */
+.dottitle canvas { position:absolute; left:0; top:0; display:none; }
+.dottitle.ready .txt { visibility:hidden; }
+.dottitle.ready canvas { display:block; }
 .bill { left:28px; top:162px; width:334px; height:166px; background:#fbfaf6; padding:18px 20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
 /* 찢어진 감열지 위·아래 끝 */
 .bill::before, .bill::after { content:""; position:absolute; left:0; right:0; height:6px; background-repeat:repeat-x; background-size:8px 6px; }
@@ -177,7 +180,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <button class="back" data-go="s1" aria-label="뒤로">←</button>
 <span class="step mono">STEP 02 / 04</span>
 </div>
-<h1 class="title">오늘의 식사를<br/>계산할게요</h1>
+<h1 class="title dottitle" id="title2" aria-label="오늘의 식사를 계산할게요"><span class="txt">오늘의 식사를<br/>계산할게요</span><canvas aria-hidden="true"></canvas></h1>
 <i class="px holly" style="left:322px;top:84px"></i>
 <div class="abs bill mono">
 <p class="meta"><span>TABLE NO. 02 · GUESTS 2</span><span class="edit">✎ 오늘 먹은 메뉴를 써 주세요</span></p>
@@ -844,6 +847,30 @@ requestAnimationFrame(draw);
 // 화면을 탭하면 바로 완성
 $('s1').addEventListener('pointerdown', () => { if ($('s1').classList.contains('printing-title')) { titleRun++; $('s1').classList.remove('printing-title'); $('titlecv').style.display = 'none'; } });
 printTitle();
+
+/* ---------------- 02 제목 도트 ---------------- */
+// 01 제목과 같은 도트(점 간격 10/9px, 점 크기 7/8)로 글자를 다시 그림
+async function dotTitle(h1) {
+try { if (document.fonts) { await document.fonts.load('900 30px "Noto Sans KR"', '오늘의식사를계산할게요'); } } catch (_) {}
+const lines = ['오늘의 식사를', '계산할게요'], FS = 30, LH = 36, SS = 9, CELL = 10;   // 원본 9배로 그려서 10px 칸 = 10/9 css px
+const m = document.createElement('canvas').getContext('2d'); m.font = `900 ${FS}px "Noto Sans KR", sans-serif`;
+const W = Math.ceil(Math.max(...lines.map((l) => m.measureText(l).width)) + 4), H = LH * lines.length;
+const src = document.createElement('canvas'); src.width = W * SS; src.height = H * SS;
+const sx = src.getContext('2d'); sx.font = `900 ${FS * SS}px "Noto Sans KR", sans-serif`; sx.textBaseline = 'middle'; sx.fillStyle = '#000';
+lines.forEach((l, i) => { sx.save(); sx.translate(0, (i * LH + LH / 2) * SS); sx.scale(1, 1); sx.fillText(l, 0, 0); sx.restore(); });
+const d = sx.getImageData(0, 0, src.width, src.height).data;
+const cv = h1.querySelector('canvas'), dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const o = cv.getContext('2d'); o.fillStyle = '#141414';
+const pitch = (CELL / SS) * dpr, dot = pitch * 0.875;
+for (let cy = 0; cy * CELL < src.height; cy++) for (let cx = 0; cx * CELL < src.width; cx++) {
+let sum = 0, n = 0;
+for (let y = cy * CELL + 1; y < Math.min(src.height, cy * CELL + CELL); y += 3) for (let x = cx * CELL + 1; x < Math.min(src.width, cx * CELL + CELL); x += 3) { sum += d[(y * src.width + x) * 4 + 3]; n++; }
+if (n && sum / n > 120) o.fillRect(cx * pitch, cy * pitch, dot, dot);
+}
+h1.classList.add('ready');
+}
+dotTitle($('title2'));
 
 /* ---------------- 02 서명 ---------------- */
 const pad = new YongduSignature.SignaturePad($('padcanvas'), {
