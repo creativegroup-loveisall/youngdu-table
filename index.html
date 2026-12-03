@@ -784,7 +784,7 @@ let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; state.menu = null; pad.clear(); document.querySelectorAll('#s2 input.menu').forEach((el) => { el.value = ''; }); }
 /* ---------------- 01 제목 인쇄 애니메이션 ---------------- */
-// 도트 제목 이미지를 점 줄 단위로 지직지직 인쇄. 빈 줄은 휙 넘김. (헤드 바는 표시하지 않음)
+// 도트 제목을 도트 프린터처럼 글자 하나씩 '타다닥' 찍음: 식·사·는 / 맛·있·게 / 하·셨·나·요·?
 let titleRun = 0;
 async function printTitle() {
 const run = ++titleRun, s1 = $('s1'), cv = $('titlecv'), img = $('titleimg');
@@ -793,55 +793,56 @@ if (!img.naturalWidth || run !== titleRun) return;
 const W = 250, H = 229, dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
 cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block';
 const ctx = cv.getContext('2d');
-// 원본에서 줄마다 잉크가 있는지 (점 한 줄 = 원본 8px)
-const IW = img.naturalWidth, IH = img.naturalHeight, PITCH = 8;
+const IW = img.naturalWidth, IH = img.naturalHeight, k = IH / H;
 const probe = document.createElement('canvas'); probe.width = IW; probe.height = IH;
 const pc = probe.getContext('2d'); pc.drawImage(img, 0, 0);
-const al = pc.getImageData(0, 0, IW, IH).data;
-const rows = Math.ceil(IH / PITCH), ink = new Array(rows).fill(false);
-for (let r = 0; r < rows; r++) { for (let y = r * PITCH; y < Math.min(IH, r * PITCH + PITCH) && !ink[r]; y++) for (let x = 0; x < IW; x += 3) if (al[(y * IW + x) * 4 + 3] > 0) { ink[r] = true; break; } }
-// 타임라인: 각 줄이 찍히는 시각(ms)
-let t = 80; const at = [], off = [];
-let rnd = 7; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
-// 지-직, 지-직: 몇 줄을 한꺼번에 빠르게 찍고 → 잠깐 멈춤 (줄 수·멈춤 길이 매번 다름)
-let burst = 0;
-for (let r = 0; r < rows; r++) {
-if (ink[r] && r > 0 && !ink[r - 1]) { t += 25 + R() * 15; burst = 0; }   // 글자 줄 시작에서 숨 고르기
-at.push(t);
-off.push(ink[r] && R() < 0.07 ? (R() < 0.5 ? -1 : 1) * (0.5 + R() * 0.7) : 0); // 가끔 어긋난 채로 남는 줄
-if (!ink[r]) { t += 1.5; continue; }
-if (burst <= 0) { burst = 7 + Math.floor(R() * 8); }                 // 이번에 한꺼번에 찍을 줄 수
-t += 1.5 + R() * 2; burst--;
-if (burst === 0) t += R() < 0.35 ? 45 + R() * 25 : 10 + R() * 8;     // 치직: 가끔 확실하게 멈칫
-}
-const END = t + 220;
-const k = IH / H; // 원본 px / css px
+const al = pc.getImageData(0, 0, IW, IH).data, on = (x, y) => al[(y * IW + x) * 4 + 3] > 0;
+// 1) 줄 나누기: 잉크가 있는 가로줄 덩어리 3개
+const rowInk = new Array(IH).fill(false);
+for (let y = 0; y < IH; y += 2) for (let x = 0; x < IW; x += 4) if (on(x, y)) { rowInk[y] = rowInk[y + 1] = true; break; }
+const lines = []; let st = -1;
+for (let y = 0; y <= IH; y++) { const v = y < IH && rowInk[y]; if (v && st < 0) st = y; if (!v && st >= 0) { if (lines.length && st - lines[lines.length - 1][1] < 24) lines[lines.length - 1][1] = y; else lines.push([st, y]); st = -1; } }
+// 2) 글자 나누기: 줄마다 세로 빈칸 중 가장 넓은 곳으로 (글자 수 - 1)번 자름
+const glyphs = [];
+lines.slice(0, 3).forEach(([y0, y1], li) => {
+const colInk = new Array(IW).fill(false);
+for (let x = 0; x < IW; x += 2) for (let y = y0; y < y1; y += 2) if (on(x, y)) { colInk[x] = colInk[x + 1] = true; break; }
+const runs = []; let s0 = -1;
+for (let x = 0; x <= IW; x++) { const v = x < IW && colInk[x]; if (v && s0 < 0) s0 = x; if (!v && s0 >= 0) { runs.push([s0, x]); s0 = -1; } }
+// 글자 폭이 거의 같으므로 이상적인 경계(마지막 '?'는 반 칸)에 가장 가까운 빈칸에서 자름
+const WEIGHTS = [[1, 1, 1], [1, 1, 1], [1, 1, 1, 1, 0.6]][li], total = WEIGHTS.reduce((p, q) => p + q, 0);
+const L0 = runs[0][0], L1 = runs[runs.length - 1][1];
+const cand = runs.slice(1).map((r, n) => ({ n, c: (r[0] + runs[n][1]) / 2 }));
+const gaps = []; let acc = 0;
+WEIGHTS.slice(0, -1).forEach((wt) => { acc += wt; const ideal = L0 + (L1 - L0) * acc / total;
+let best = null; cand.forEach((g) => { if (gaps.includes(g.n)) return; if (!best || Math.abs(g.c - ideal) < Math.abs(best.c - ideal)) best = g; });
+if (best) gaps.push(best.n); });
+gaps.sort((p, q) => p - q);
+let from = 0;
+[...gaps, runs.length - 1].forEach((g) => { glyphs.push({ x0: runs[from][0], x1: runs[g][1], y0, y1, line: li }); from = g + 1; });
+});
+// 3) 타이밍: 글자 사이 간격을 들쭉날쭉하게, 줄 바뀔 때 한 박자 쉼
+let rnd = 11; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+let t = 120; glyphs.forEach((g, n) => { if (n && g.line !== glyphs[n - 1].line) t += 110 + R() * 40; g.at = t; g.jx = (R() - 0.5) * 0.8; t += 45 + R() * 45; });
+const END = t + 140;
 s1.classList.add('printing-title');
 const t0 = performance.now();
 const draw = (now) => {
 if (run !== titleRun) return;
 const el = now - t0;
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-let done = 0; while (done < rows && at[done] <= el) done++;
-const headY = Math.min(H, (done * PITCH) / k);
-// 다 찍힌 부분 (마지막 몇 줄은 따로)
-// 멈칫하는 동안(마지막 줄이 찍힌 지 14ms 이상) 막 찍힌 줄들이 치직거림
-const lastAge = done > 0 ? el - at[done - 1] : 0, stall = done > 0 && done < rows && lastAge > 14 && lastAge < 90;
-for (let r = 0; r < done; r++) {
-if (!ink[r]) continue;
-const age = el - at[r];
-if (stall && done - r <= 5) { ctx.globalAlpha = 0.55 + R() * 0.45; ctx.drawImage(img, 0, r * PITCH, IW, PITCH, off[r] + (R() - 0.5) * 3.2, (r * PITCH) / k, W, PITCH / k); continue; }
-const a = Math.min(1, 0.35 + age / 80);               // 감열 발색: 연하게 → 진하게
-const jx = off[r] + (age < 90 ? (R() - 0.5) * 2 : 0); // 막 찍힌 줄 좌우 떨림 (+ 남는 어긋남)
+for (const g of glyphs) {
+const age = el - g.at; if (age < 0) continue;
+const sx = g.x0, sw = g.x1 - g.x0, sy = g.y0, sh = g.y1 - g.y0;
+const dx = sx / k, dy = sy / k, dw = sw / k, dh = sh / k;
+let ox = g.jx, oy = 0, a = 1;
+if (age < 40) { oy = -3; a = 0.45; ox += (R() - 0.5) * 2.4; }            // 탁: 위에서 연하게 찍히고
+else if (age < 90) { oy = -1; a = 0.75 + R() * 0.2; ox += (R() - 0.5) * 1.2; } // 다: 내려앉으며 진해짐
 ctx.globalAlpha = a;
-ctx.drawImage(img, 0, r * PITCH, IW, PITCH, jx, (r * PITCH) / k, W, PITCH / k);
+ctx.drawImage(img, sx, sy, sw, sh, dx + ox, dy + oy, dw, dh);
+if (age < 70) { ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(20,20,20,.5)'; for (let n = 0; n < 7; n++) ctx.fillRect(dx - 2 + R() * (dw + 4), dy + R() * dh, 0.9, 0.9); }
 }
 ctx.globalAlpha = 1;
-if (el < END - 120 && done < rows) {
-// 프린터 헤드 라인 + 잔점
-const fresh = done > 0 && el - at[done - 1] < 40 && ink[done - 1];   // 막 찍는 중·치직일 때 잔점
-if (fresh || stall) { ctx.fillStyle = 'rgba(20,20,20,.55)'; for (let n = 0; n < (stall ? 10 : 4); n++) ctx.fillRect(R() * W, headY - 3 + R() * 6, 0.9, 0.9); }
-}
 if (el < END) requestAnimationFrame(draw);
 else { s1.classList.remove('printing-title'); cv.style.display = 'none'; }
 };
