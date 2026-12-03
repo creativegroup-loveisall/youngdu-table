@@ -110,6 +110,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #s4 .body { left:28px; top:520px; width:300px; font-size:14px; line-height:21px; color:var(--gray); margin:0; }
 /* 05 */
 #s5 { height:844px; background:#7c0a1b; }
+#s5 .printer { position:absolute; left:0; top:0; width:390px; height:100%; transform-origin:195px 0; transform:translateY(var(--pdy)) scale(var(--pscale)); }
 #s5 .story { position:absolute; left:0; top:0; width:390px; height:693.33px; overflow:hidden; background:#b40c26 var(--redbg) top center/390px auto no-repeat; }
 .slot { left:22px; top:50px; width:346px; height:50px; background:center/100% 100% no-repeat; pointer-events:none; }
 .slot.back { background-image:var(--slotback); }
@@ -118,10 +119,23 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .rclip canvas { position:absolute; left:0; top:0; width:288px; height:var(--rh); transform:translateY(-100%); }
 .rclip canvas.print { animation:print 3.2s steps(24, end) .25s forwards; }
 @keyframes print { to { transform:translateY(0); } }
-.actions { left:28px; top:722px; width:334px; height:92px; opacity:0; transition:opacity .5s; }
-.actions.on { opacity:1; }
-.actions .ghost { box-shadow:inset 0 0 0 1.5px var(--paper); color:var(--paper); }
-.actions .links { position:absolute; left:0; width:100%; top:68px; text-align:center; font-size:13px; color:var(--paper); opacity:.85; }
+/* 04 하단: 영수증 받아 가는 곳 */
+.tab { left:0; top:693px; width:390px; height:151px; }
+.tab .perf { position:absolute; left:0; right:0; top:0; height:1px; background:repeating-linear-gradient(90deg, rgba(244,235,221,.45) 0 6px, transparent 6px 11px); }
+.tab .scissor { position:absolute; left:18px; top:-9px; font-size:14px; line-height:16px; color:rgba(244,235,221,.7); background:#7c0a1b; padding:0 4px; }
+.tab .printing { position:absolute; left:0; width:100%; top:54px; text-align:center; font-size:12px; letter-spacing:.12em; color:var(--paper); opacity:.9; transition:opacity .4s; }
+.tab .printing .bar { display:block; width:120px; height:6px; margin:10px auto 0; border:1px solid rgba(244,235,221,.6); padding:1px; }
+.tab .printing .bar b { display:block; height:100%; width:0; background:var(--paper); animation:bar 3.2s steps(12, end) .25s forwards; }
+@keyframes bar { to { width:100%; } }
+.tab.done .printing { opacity:0; }
+.actions { position:absolute; left:28px; top:22px; width:334px; height:120px; opacity:0; transform:translateY(6px); transition:opacity .5s, transform .5s; pointer-events:none; }
+.tab.done .actions { opacity:1; transform:none; pointer-events:auto; }
+.actions .size { position:absolute; left:0; width:100%; top:0; margin:0; text-align:center; font-size:9px; letter-spacing:.14em; color:rgba(244,235,221,.55); }
+.actions .btn { height:52px; }
+.actions .ghost { box-shadow:inset 0 0 0 1.5px var(--paper); color:var(--paper); font-size:15px; }
+.actions .solid { background:var(--paper); color:var(--ink); font-size:15px; }
+.actions .links { position:absolute; left:0; width:100%; top:84px; text-align:center; font-size:13px; color:var(--paper); opacity:.8; }
+.actions .links .sep { opacity:.5; margin:0 2px; }
 .actions .links button { background:none; border:0; color:inherit; font:inherit; padding:6px 8px; cursor:pointer; }
 .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:rgba(20,20,20,.9); color:#fff; font-size:13px; padding:10px 16px; border-radius:4px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:9; white-space:nowrap; }
 .toast.on { opacity:1; }
@@ -231,14 +245,21 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <!-- 05 영수증 -->
 <section class="screen" id="s5">
 <div class="story" id="story">
+<div class="printer">
 <div class="abs slot back"></div>
 <div class="abs rclip"><canvas id="receipt"></canvas></div>
 <div class="abs slot front"></div>
 </div>
-<div class="abs actions" id="actions">
-<button class="btn ghost" style="left:0;top:0;width:108px" id="save">이미지 저장</button>
-<button class="btn solid" style="left:116px;top:0;width:218px" id="share">공유하기 →</button>
-<div class="links"><button data-go="s3" id="again">다시 찍기</button>·<button data-go="s1" id="home">처음으로</button></div>
+</div>
+<div class="abs tab" id="tab">
+<div class="perf"><span class="scissor">✂</span></div>
+<div class="printing dot" id="printing">PRINTING<i class="bar"><b></b></i></div>
+<div class="actions" id="actions">
+<p class="size mono">1080×1920 · INSTAGRAM STORY</p>
+<button class="btn ghost" style="left:0;top:22px;width:108px" id="save">이미지 저장</button>
+<button class="btn solid" style="left:116px;top:22px;width:218px" id="share">스토리에 공유하기&nbsp;→</button>
+<div class="links"><button data-go="s3" id="again">↺ 다시 찍기</button><span class="sep">·</span><button data-go="s1" id="home">⌂ 처음으로</button></div>
+</div>
 </div>
 </section>
 </div></div></div>
@@ -635,7 +656,7 @@ const LAYOUT = {
 s1: { anchor: 680, gaps: [[654, 694, 12], [598, 619, 4]], imgs: [['illust', 9, 78, 354, 222, 'center'], ['titleimg', 28, 293, 250, 229, 'left']] },
 s2: { anchor: 700, gaps: [[144, 162, 8], [328, 404, 16], [646, 734, 16]], pad: [428, 190, 44] },
 s3: { anchor: 530, gaps: [[520, 540, 10], [724, 770, 10]], vf: [64, 456, 180] },
-s5: { anchor: 700, gaps: [] },
+s5: { anchor: 690, gaps: [] },
 };
 function origTop(el) {
 if (el.dataset.top == null) { const t = parseFloat(getComputedStyle(el).top); el.dataset.top = isNaN(t) ? '' : String(t); }
@@ -855,14 +876,14 @@ const SHIFT = 10;                                      // 원본 내용(가운�
 const GRID = { x: 12 + SHIFT, w: 242, cellH: 89, gap: 4, pad: 2 };   // 점선·글자 폭에 맞춤
 const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
-[8, 130],        // 상단 + 일러스트
+[20, 130],       // 상단 + 일러스트 (윗부분은 프린터 안에 가려짐)
 [145, 162],      // @yongdutable
 [204, 214],      // 점선
 { paper: GRID.pad * 2 + GRID.cellH * 2 + GRID.gap, photos: true },
 [524, 534],      // 점선
 [539, 600],      // 메뉴 4줄
 [606, 640],      // 점선 + TOTAL
-{ paper: 30 },   // 서명이 TOTAL 을 덮지 않게 여백
+{ paper: 24 },   // 서명이 TOTAL 을 덮지 않게 여백
 [755, 811],      // 서명 줄 + SIGNATURE
 [850, 930],      // 바코드 + 안내 문구 + 찢어진 끝
 ];
@@ -872,6 +893,12 @@ const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= 
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
 const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 170, maxHeight: 54, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
+// 프린터+영수증을 스토리 안에서 최대한 크게: 위 16px, 아래 10px 여백
+const PRINT_TOP = 16, PRINT_BOTTOM = 10;
+const PRINT_SCALE = Math.min(390 / 356, (STORY_H - PRINT_TOP - PRINT_BOTTOM) / (20 + RH));
+const PRINT_DY = PRINT_TOP - 50 * PRINT_SCALE;
+document.documentElement.style.setProperty('--pscale', PRINT_SCALE);
+document.documentElement.style.setProperty('--pdy', PRINT_DY + 'px');
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function ditherPhoto(srcCanvas, w, h) {
 const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1035,13 +1062,13 @@ return canvas;
 }
 async function printReceipt() {
 const canvas = $('receipt');
-$('actions').classList.remove('on');
+$('tab').classList.remove('done'); const bar = document.querySelector('#printing .bar b'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
 canvas.classList.remove('print');
 if (document.fonts && document.fonts.ready) await document.fonts.ready;
 receiptReady = buildReceipt();
 await receiptReady;
 void canvas.offsetWidth; canvas.classList.add('print');
-setTimeout(() => $('actions').classList.add('on'), 3400);
+setTimeout(() => $('tab').classList.add('done'), 3500);
 }
 async function exportImage() {
 await receiptReady;
@@ -1052,9 +1079,11 @@ const bg = await loadImg(A.redbg);
 x.fillStyle = '#b40c26'; x.fillRect(0, 0, W, H);
 if (bg) x.drawImage(bg, 0, 0, 390, 390 * bg.height / bg.width);
 const back = await loadImg(A.slotback), front = await loadImg(A.slotfront);
+x.save(); x.translate(195, PRINT_DY); x.scale(PRINT_SCALE, PRINT_SCALE); x.translate(-195, 0);
 if (back) x.drawImage(back, 22, 50, 346, 50);
 x.drawImage($('receipt'), 51, 70, RW, RH);
 if (front) x.drawImage(front, 22, 50, 346, 50);
+x.restore();
 return new Promise((res) => c.toBlob(res, 'image/png'));
 }
 function download(blob) {
