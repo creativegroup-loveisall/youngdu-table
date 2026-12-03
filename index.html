@@ -23,7 +23,8 @@ body { font-family:"Noto Sans KR", system-ui, sans-serif; color:var(--ink); -web
 .paperbg { background:#f4f1ea var(--paper-img) center/cover no-repeat; }
 .mono { font-family:"Space Mono", "Noto Sans KR", monospace; }
 .dot { font-family:"Silkscreen", "Space Mono", monospace; }
-.px { position:absolute; background:center/contain no-repeat; pointer-events:none; image-rendering:pixelated; }
+.px { position:absolute; background:center/contain no-repeat; pointer-events:none; }
+.paperbg .px { mix-blend-mode:multiply; } /* 종이 질감이 비쳐 보이게 */
 .snow { width:15px; height:15px; background-image:var(--snow); }
 .tree { background-image:var(--tree); }
 .holly { width:36px; height:20px; background-image:var(--holly); }
@@ -43,6 +44,10 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #s1 .body { left:30px; top:538px; width:260px; font-size:12px; line-height:18px; color:var(--gray); margin:0; }
 #s1 .disc { left:0; width:390px; text-align:center; top:762px; font-size:11px; color:var(--gray); }
 #s1 .foot { left:0; width:390px; text-align:center; top:794px; font-size:10px; line-height:13px; color:#d5d5d5; }
+
+/* 01 제목: 감열지 프린터로 지직지직 인쇄 (탭하면 건너뜀) */
+#titlecv { position:absolute; left:28px; top:293px; width:250px; height:229px; pointer-events:none; }
+#s1.printing-title #titleimg { visibility:hidden; }
 /* 02 */
 .bill { left:28px; top:162px; width:334px; height:166px; background:#fbfaf6; padding:18px 20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
 /* 찢어진 감열지 위·아래 끝 */
@@ -152,6 +157,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px divider" style="left:40px;top:60px;width:310px;height:3px"></i>
 <img class="abs" id="illust" alt="" style="left:9px;top:78px;width:354px;height:222px" />
 <img class="abs" id="titleimg" alt="식사는 맛있게 하셨나요?" style="left:28px;top:293px;width:250px;height:229px" />
+<canvas id="titlecv" aria-hidden="true"></canvas>
 <i class="px heart" style="left:318px;top:402px"></i>
 <p class="abs body">용두식탁에서의 식사는<br/>소중한 추억으로 계산해 드릴게요.<br/>영수증은 선물이에요.</p>
 <i class="px tree" style="left:300px;top:584px;width:44px;height:56px"></i>
@@ -642,6 +648,32 @@ const root = document.documentElement.style;
 const cssUrl = (k) => (A[k] ? `url("${A[k]}")` : 'none');
 root.setProperty('--paper-img', cssUrl('paper'));
 ['snow', 'tree', 'holly', 'heart', 'divider', 'redbg', 'slotback', 'slotfront'].forEach((k) => root.setProperty('--' + k, cssUrl(k)));
+// 픽셀 장식(하트·트리·호랑가시·눈송이)을 감열지 도트 질감으로: 픽셀 1칸(4px)을 3×3 점으로, 점마다 잉크 농도 다르게
+function thermalize(src, w, h, px) {
+return new Promise((res) => {
+const im = new Image();
+im.onload = () => {
+const S = 3, c = document.createElement('canvas'); c.width = w * S; c.height = h * S;
+const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height);
+const d = x.getImageData(0, 0, c.width, c.height).data;
+const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const ox = o.getContext('2d');
+let seed = w * 131 + h * 17; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const P = px * S / 3, DOT = Math.max(1, P - 1);             // 픽셀 1칸 = 3×3 점
+for (let y = 0; y + P <= c.height + 0.01; y += P) for (let xx = 0; xx + P <= c.width + 0.01; xx += P) {
+const q = (Math.floor(y + P / 2) * c.width + Math.floor(xx + P / 2)) * 4; if (d[q + 3] < 128) continue;
+if (R() < 0.045) continue;                                   // 빠진 점
+const ink = 0.8 + R() * 0.2, a = (0.78 + R() * 0.22) * d[q + 3] / 255;
+ox.fillStyle = `rgba(${Math.round(d[q] * ink)},${Math.round(d[q + 1] * ink)},${Math.round(d[q + 2] * ink)},${a.toFixed(3)})`;
+ox.fillRect(Math.round(xx), Math.round(y), DOT, DOT);
+}
+res(o.toDataURL('image/png'));
+};
+im.onerror = () => res(null); im.src = src;
+});
+}
+[['snow', 15, 15, 3], ['tree', 44, 56, 4], ['holly', 36, 20, 4], ['heart', 28, 24, 4]].forEach(async ([k, w, h, px]) => {
+if (!A[k]) return; const u = await thermalize(A[k], w, h, px); if (u) root.setProperty('--' + k, `url("${u}")`);
+});
 if (A.illust) $('illust').src = A.illust;
 if (A.title) $('titleimg').src = A.title;
 /* ---------------- 상태 ---------------- */
@@ -737,16 +769,82 @@ document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.i
 const prev = current; current = id;
 fit(); stage.scrollTop = 0;
 if (prev === 's3') stopCamera();
-if (id === 's1') { resetAll(); }
+if (id === 's1') { resetAll(); printTitle(); }
 if (id === 's2') requestAnimationFrame(() => pad._resize());
 if (id === 's3') enterCamera();
 if (id === 's4') renderPick();
 if (id === 's5') printReceipt();
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+
 let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; state.menu = null; pad.clear(); document.querySelectorAll('#s2 input.menu').forEach((el) => { el.value = ''; }); }
+/* ---------------- 01 제목 인쇄 애니메이션 ---------------- */
+// 도트 제목 이미지를 점 줄 단위로 지직지직 인쇄. 빈 줄은 휙 넘김. (헤드 바는 표시하지 않음)
+let titleRun = 0;
+async function printTitle() {
+const run = ++titleRun, s1 = $('s1'), cv = $('titlecv'), img = $('titleimg');
+if (!img.complete || !img.naturalWidth) await new Promise((r) => { img.onload = r; img.onerror = r; });
+if (!img.naturalWidth || run !== titleRun) return;
+const W = 250, H = 229, dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block';
+const ctx = cv.getContext('2d');
+// 원본에서 줄마다 잉크가 있는지 (점 한 줄 = 원본 8px)
+const IW = img.naturalWidth, IH = img.naturalHeight, PITCH = 8;
+const probe = document.createElement('canvas'); probe.width = IW; probe.height = IH;
+const pc = probe.getContext('2d'); pc.drawImage(img, 0, 0);
+const al = pc.getImageData(0, 0, IW, IH).data;
+const rows = Math.ceil(IH / PITCH), ink = new Array(rows).fill(false);
+for (let r = 0; r < rows; r++) { for (let y = r * PITCH; y < Math.min(IH, r * PITCH + PITCH) && !ink[r]; y++) for (let x = 0; x < IW; x += 3) if (al[(y * IW + x) * 4 + 3] > 0) { ink[r] = true; break; } }
+// 타임라인: 각 줄이 찍히는 시각(ms)
+let t = 320; const at = [], off = [];
+let rnd = 7; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+// 지-직, 지-직: 몇 줄을 한꺼번에 빠르게 찍고 → 잠깐 멈춤 (줄 수·멈춤 길이 매번 다름)
+let burst = 0;
+for (let r = 0; r < rows; r++) {
+if (ink[r] && r > 0 && !ink[r - 1]) { t += 110 + R() * 90; burst = 0; } // 글자 줄 시작에서 숨 고르기
+at.push(t);
+off.push(ink[r] && R() < 0.07 ? (R() < 0.5 ? -1 : 1) * (0.5 + R() * 0.7) : 0); // 가끔 어긋난 채로 남는 줄
+if (!ink[r]) { t += 1.5; continue; }
+if (burst <= 0) { burst = 2 + Math.floor(R() * 6); }                 // 이번에 한꺼번에 찍을 줄 수
+t += 4 + R() * 5; burst--;
+if (burst === 0) t += R() < 0.25 ? 150 + R() * 120 : 45 + R() * 75;   // 멈춤: 짧게 / 가끔 길게
+}
+const END = t + 220;
+const k = IH / H; // 원본 px / css px
+s1.classList.add('printing-title');
+const t0 = performance.now();
+const draw = (now) => {
+if (run !== titleRun) return;
+const el = now - t0;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+let done = 0; while (done < rows && at[done] <= el) done++;
+const headY = Math.min(H, (done * PITCH) / k);
+// 다 찍힌 부분 (마지막 몇 줄은 따로)
+for (let r = 0; r < done; r++) {
+if (!ink[r]) continue;
+const age = el - at[r];
+const a = Math.min(1, 0.3 + age / 200);               // 감열 발색: 연하게 → 진하게
+const jx = off[r] + (age < 90 ? (R() - 0.5) * 2 : 0); // 막 찍힌 줄 좌우 떨림 (+ 남는 어긋남)
+ctx.globalAlpha = a;
+ctx.drawImage(img, 0, r * PITCH, IW, PITCH, jx, (r * PITCH) / k, W, PITCH / k);
+}
+ctx.globalAlpha = 1;
+if (el < END - 120 && done < rows) {
+// 프린터 헤드 라인 + 잔점
+const fresh = done > 0 && el - at[done - 1] < 40 && ink[done - 1];   // 막 찍는 중일 때만 잔점
+if (fresh) { ctx.fillStyle = 'rgba(20,20,20,.5)'; for (let n = 0; n < 4; n++) ctx.fillRect(R() * W, headY + R() * 2.5, 0.9, 0.9); }
+}
+if (el < END) requestAnimationFrame(draw);
+else { s1.classList.remove('printing-title'); cv.style.display = 'none'; }
+};
+requestAnimationFrame(draw);
+}
+// 화면을 탭하면 바로 완성
+$('s1').addEventListener('pointerdown', () => { if ($('s1').classList.contains('printing-title')) { titleRun++; $('s1').classList.remove('printing-title'); $('titlecv').style.display = 'none'; } });
+printTitle();
+
 /* ---------------- 02 서명 ---------------- */
 const pad = new YongduSignature.SignaturePad($('padcanvas'), {
 color: '#C8102E', minWidth: 1.6, maxWidth: 3.2,
