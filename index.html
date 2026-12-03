@@ -132,8 +132,9 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .slot { left:22px; top:50px; width:346px; height:50px; background:center/100% 100% no-repeat; pointer-events:none; }
 .slot.back { background-image:var(--slotback); }
 .slot.front { background-image:var(--slotfront); }
-.rclip { left:51px; top:70px; width:288px; height:var(--rh); overflow:hidden; }
-.rclip canvas { position:absolute; left:0; top:0; width:288px; height:var(--rh); transform:translateY(-100%); }
+.rclip { left:51px; top:70px; width:288px; height:var(--rh); overflow:hidden; -webkit-clip-path:inset(0); clip-path:inset(0); transform:translateZ(0); } /* 아이폰에서도 출구 밖 종이가 보이지 않게 */
+.rclip canvas { position:absolute; left:0; top:0; width:288px; height:var(--rh); transform:translateY(-100%); visibility:hidden; }
+.rclip canvas.print { visibility:visible; } /* 프린터만 먼저 보이고, 인쇄가 시작되면 종이가 나옴 */
 .rclip canvas.print { animation:print 3.2s steps(24, end) .25s forwards; }
 @keyframes print { to { transform:translateY(0); } }
 /* 04 하단: 영수증 받아 가는 곳 */
