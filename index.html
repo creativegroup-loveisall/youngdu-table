@@ -1058,7 +1058,7 @@ x.putImageData(im, 0, 0);
 return c;
 }
 // 컬러 인쇄: 살짝 바랜 색 + 필름 그레인 + 종이에 스며든 느낌 (multiply 로 종이 질감 비침)
-function colorPrint(srcCanvas, w, h) {
+function colorPrint(srcCanvas, w, h, mono) {
 const c = document.createElement('canvas'); c.width = w; c.height = h;
 const x = c.getContext('2d');
 const sw = srcCanvas.width, sh = srcCanvas.height;
@@ -1073,11 +1073,12 @@ for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
 const i = (y * w + xx) * 4;
 let r = d[i], g = d[i + 1], b = d[i + 2];
 const l = 0.299 * r + 0.587 * g + 0.114 * b;
-r = l + (r - l) * 0.88; g = l + (g - l) * 0.88; b = l + (b - l) * 0.88;
-r = (r - 128) * 1.12 + 136; g = (g - 128) * 1.12 + 132; b = (b - 128) * 1.12 + 122;
+if (mono) { const v = (l - 128) * 1.18 + 134; r = g = b = v; }          // 흑백: 대비만 살짝 올림
+else { r = l + (r - l) * 0.88; g = l + (g - l) * 0.88; b = l + (b - l) * 0.88;
+r = (r - 128) * 1.12 + 136; g = (g - 128) * 1.12 + 132; b = (b - 128) * 1.12 + 122; }
 const shade = 1.25 - 0.6 * (l / 255);
 const n = (coarse[(y >> 1) * gw + (xx >> 1)] * 26 + gauss() * 14) * shade;
-const cn = gauss() * 6;
+const cn = mono ? 0 : gauss() * 6;
 d[i] = Math.max(0, Math.min(255, r + n + cn)); d[i + 1] = Math.max(0, Math.min(255, g + n)); d[i + 2] = Math.max(0, Math.min(255, b + n - cn));
 }
 x.putImageData(im, 0, 0);
@@ -1173,9 +1174,7 @@ ctx.fillStyle = red ? '#fff' : '#1a1a1a'; ctx.fillText(text, x + 3, y + 5.3);
 for (let i = 0; i < TOTAL_CUTS; i++) {
 const cut = state.cuts[i]; if (!cut) continue;
 const cx = GRID.x + (i % 2) * (CW2 + GRID.gap), cy = PHOTO_Y + Math.floor(i / 2) * (CH2 + GRID.gap);
-const img = state.thermal
-? ditherPhoto(cut.canvas, Math.round(CW2 * 1.5), Math.round(CH2 * 1.5))
-: colorPrint(cut.canvas, Math.round(CW2 * dpr), Math.round(CH2 * dpr));
+const img = colorPrint(cut.canvas, Math.round(CW2 * dpr), Math.round(CH2 * dpr), state.thermal); // 흑백도 점 패턴 없이 노이즈만
 ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
 ctx.drawImage(img, cx, cy, CW2, CH2); ctx.restore();
 const isPick = false;
