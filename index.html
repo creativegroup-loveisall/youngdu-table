@@ -1142,6 +1142,32 @@ ctx.drawImage(t, 0, y - F, RW, F * 2);
 });
 // 옮기며 비게 된 왼쪽 여백은 바로 옆 종이 여백을 늘려서 채움
 ctx.drawImage(canvas, (SHIFT + 4.5) * dpr, 0, 7 * dpr, RH * dpr, EDGE.l - 1, 0, SHIFT + 1.5, RH);
+// 맨 위(원래 프린터 출구에 가려지던 곳)의 회색 그림자 줄 지우기: 줄마다 종이 밝기를 구해, 잉크가 아닌 회색만 종이색으로
+(() => {
+const Hh = Math.round(23 * dpr), Wd = Math.round(RW * dpr), x0 = Math.round((EDGE.l + 2) * dpr), x1 = Math.round((EDGE.r - 2) * dpr);
+const im = ctx.getImageData(0, 0, Wd, Hh), d = im.data;
+const L = (q) => (d[q] + d[q + 1] + d[q + 2]) / 3;
+for (let y = 0; y < Hh; y++) {
+const ls = []; for (let xx = x0; xx < x1; xx += 3) { const q = (y * Wd + xx) * 4; if (d[q + 3] > 200) ls.push(L(q)); }
+if (ls.length < 10) continue; ls.sort((a, b) => a - b);
+const paperL = ls[Math.floor(ls.length * 0.8)];
+let pr = [0, 0, 0], pn = 0; for (let xx = x0; xx < x1; xx += 3) { const q = (y * Wd + xx) * 4; if (Math.abs(L(q) - paperL) < 4) { pr[0] += d[q]; pr[1] += d[q + 1]; pr[2] += d[q + 2]; pn++; } }
+if (!pn) continue; pr = pr.map((v) => v / pn);
+for (let xx = x0; xx < x1; xx++) { const q = (y * Wd + xx) * 4, l = L(q); if (d[q + 3] > 200 && l > 120 && l < paperL - 3) { const w2 = Math.min(1, (l - 120) / 60); d[q] += (pr[0] - d[q]) * w2; d[q + 1] += (pr[1] - d[q + 1]) * w2; d[q + 2] += (pr[2] - d[q + 2]) * w2; } }
+}
+ctx.putImageData(im, 0, 0);
+})();
+// 맨 위 감열 글씨: 영수증 번호 · 찍은 시각 · 테이블 + 점선
+(() => {
+const now = new Date(), p2 = (v) => String(v).padStart(2, '0');
+const no = 'NO.' + String(1000 + Math.floor((now.getHours() * 60 + now.getMinutes()) % 9000)).padStart(4, '0');
+const line = `${no}   ${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}   TABLE 02`;
+ctx.save(); ctx.fillStyle = '#3a3a3a'; ctx.font = '700 7px "Space Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+ctx.shadowColor = 'rgba(40,40,40,.4)'; ctx.shadowBlur = 0.4;
+ctx.fillText(line, (EDGE.l + EDGE.r) / 2, 15);
+ctx.fillStyle = 'rgba(40,40,40,.75)'; for (let xx = 22; xx < 266; xx += 3.2) ctx.fillRect(xx, 20, 1.6, 0.8);
+ctx.restore();
+})();
 ctx.clearRect(0, 0, EDGE.l, RH); ctx.clearRect(EDGE.r, 0, RW - EDGE.r, RH); // 양옆을 곧게
 } else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(EDGE.l, 0, EDGE.r - EDGE.l, RH); }
 const picked = state.cuts[state.picked];
@@ -1207,12 +1233,19 @@ const x = c.getContext('2d'); x.scale(S, S);
 const bg = await loadImg(A.redbg);
 x.fillStyle = '#b40c26'; x.fillRect(0, 0, W, H);
 if (bg) x.drawImage(bg, 0, 0, 390, 390 * bg.height / bg.width);
-const back = await loadImg(A.slotback), front = await loadImg(A.slotfront);
-x.save(); x.translate(195, PRINT_DY); x.scale(PRINT_SCALE, PRINT_SCALE); x.translate(-195, 0);
-if (back) x.drawImage(back, 22, 50, 346, 50);
-x.drawImage($('receipt'), 51, 70, RW, RH);
-if (front) x.drawImage(front, 22, 50, 346, 50);
-x.restore();
+// 저장용은 프린터 없이 영수증만: 윗부분을 톱니 모양으로 찢고, 스토리 가운데에 크게
+const src = $('receipt'), rk = src.width / RW;
+const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
+const cx2 = cut.getContext('2d'); cx2.drawImage(src, 0, 0);
+cx2.globalCompositeOperation = 'destination-out'; cx2.beginPath();
+const TOOTH = 7, DEPTH = 4; cx2.moveTo(0, 0);
+let tr = 5; const TR = () => ((tr = (tr * 16807) % 2147483647) / 2147483647);
+for (let xx = 0; xx <= RW + TOOTH; ) { const w = TOOTH * (0.6 + TR() * 0.8); cx2.lineTo(xx * rk, (DEPTH * (0.5 + TR() * 0.9)) * rk); cx2.lineTo((xx + w / 2) * rk, TR() * 1.2 * rk); xx += w; } // 손으로 찢은 듯 들쭉날쭉
+cx2.lineTo(RW * rk, 0); cx2.closePath(); cx2.fill();
+const MARGIN_X = 36, MARGIN_Y = 34, sc = Math.min((W - MARGIN_X * 2) / RW, (H - MARGIN_Y * 2) / RH);
+const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - rh) / 2;
+x.save(); x.shadowColor = 'rgba(40,0,8,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 4;
+x.drawImage(cut, rx, ry, rw, rh); x.restore();
 return new Promise((res) => c.toBlob(res, 'image/png'));
 }
 function download(blob) {
