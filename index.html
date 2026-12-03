@@ -851,7 +851,8 @@ $('again').onclick = (e) => { e.stopPropagation(); state.cuts = []; go('s3'); };
 const RW = 288;
 const STORY_H = 390 * 16 / 9;                          // 693.3 — 화면 속 스토리 영역 = 저장 이미지(1080×1920)
 const PAPER_BAND = { y: 752, h: 30 };                  // 이어 붙일 깨끗한 종이 구간 (원본 기준)
-const GRID = { x: 12, w: 242, cellH: 89, gap: 4, pad: 2 };   // 점선·글자 폭(12~254)에 맞춤
+const SHIFT = 10;                                      // 원본 내용(가운데 133)을 종이 가운데(143)로 옮김
+const GRID = { x: 12 + SHIFT, w: 242, cellH: 89, gap: 4, pad: 2 };   // 점선·글자 폭에 맞춤
 const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
 [8, 130],        // 상단 + 일러스트
@@ -869,7 +870,7 @@ let RH = 0; const MAP = [];                            // 원본 y → 새 y 변
 SEGS.forEach((g) => { const h = Array.isArray(g) ? g[1] - g[0] : g.paper; MAP.push({ g, y: RH, h }); RH += h; });
 const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= m.g[0] && srcY < m.g[1]); return m ? m.y + srcY - m.g[0] : null; };
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
-const SIGN = { centerX: 133, bottom: toY(792), width: 170, maxHeight: 54, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
+const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 170, maxHeight: 54, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function ditherPhoto(srcCanvas, w, h) {
@@ -957,7 +958,7 @@ const k = base.naturalWidth / RW; // 원본 픽셀 배율
 const seams = [], paperBlocks = [];
 MAP.forEach(({ g, y, h }) => {
 if (Array.isArray(g)) {
-ctx.drawImage(base, 0, g[0] * k, base.naturalWidth, h * k, 0, y, RW, h);
+ctx.drawImage(base, 0, g[0] * k, base.naturalWidth, h * k, SHIFT, y, RW, h);
 if (y > 0) seams.push(y); // 경계는 아래에서 깨끗한 종이로 살짝 덮어 이음새를 숨김
 return;
 }
@@ -965,8 +966,8 @@ seams.push(y); paperBlocks.push([y, h]);
 for (let yy = y, n = 0; yy < y + h; yy += PAPER_BAND.h, n++) { // 빈 종이를 번갈아 뒤집어 이어 붙임
 const hh = Math.min(PAPER_BAND.h, y + h - yy);
 ctx.save();
-if (n % 2) { ctx.translate(0, yy + hh); ctx.scale(1, -1); ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, hh * k, 0, 0, RW, hh); }
-else ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, hh * k, 0, yy, RW, hh);
+if (n % 2) { ctx.translate(0, yy + hh); ctx.scale(1, -1); ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, hh * k, SHIFT, 0, RW, hh); }
+else ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, hh * k, SHIFT, yy, RW, hh);
 ctx.restore();
 }
 });
@@ -983,6 +984,8 @@ const gr = tx.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(0, 'rgba(
 tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, t.width, t.height);
 ctx.drawImage(t, 0, y - F, RW, F * 2);
 });
+// 옮기며 비게 된 왼쪽 여백은 바로 옆 종이 여백을 늘려서 채움
+ctx.drawImage(canvas, (SHIFT + 4.5) * dpr, 0, 7 * dpr, RH * dpr, EDGE.l - 1, 0, SHIFT + 1.5, RH);
 ctx.clearRect(0, 0, EDGE.l, RH); ctx.clearRect(EDGE.r, 0, RW - EDGE.r, RH); // 양옆을 곧게
 } else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(EDGE.l, 0, EDGE.r - EDGE.l, RH); }
 const picked = state.cuts[state.picked];
@@ -1013,7 +1016,7 @@ if (state.menu) {
 const ROWS = [543.5, 558.5, 573.5].map(toY);
 state.menu.forEach((m, k) => {
 const y = ROWS[k]; if (y == null) return;
-eraseText(ctx, dpr, 10, y - 2.5, 96, 13);
+eraseText(ctx, dpr, 10 + SHIFT, y - 2.5, 96, 13);
 const t0 = m.toUpperCase(), ko = /[ㄱ-힣]/.test(m);
 ctx.save();
 ctx.fillStyle = '#333'; ctx.shadowColor = 'rgba(30,30,30,.55)'; ctx.shadowBlur = 0.6;
@@ -1021,7 +1024,7 @@ ctx.textBaseline = 'alphabetic';
 ctx.font = ko ? '700 9px "Noto Sans KR", sans-serif' : '700 9.3px "Space Mono", monospace';
 let t = t0; const maxW = 190;
 while (ctx.measureText(t).width > maxW && t.length > 1) t = t.slice(0, -2) + '…';
-ctx.translate(12.5, y + 8.2); if (!ko) ctx.scale(1, 1.22);
+ctx.translate(12.5 + SHIFT, y + 8.2); if (!ko) ctx.scale(1, 1.22);
 ctx.fillText(t, 0, 0);
 ctx.restore();
 });
