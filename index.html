@@ -128,7 +128,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <img class="abs" id="illust" alt="" style="left:9px;top:78px;width:354px;height:222px" />
 <img class="abs" id="titleimg" alt="식사는 맛있게 하셨나요?" style="left:28px;top:293px;width:250px;height:229px" />
 <i class="px heart" style="left:318px;top:402px"></i>
-<p class="abs body">오늘의 용두식탁은<br/>소중한 추억으로 계산해 드릴게요.<br/>영수증은 선물이에요.</p>
+<p class="abs body">용두식탁에서의 식사는<br/>소중한 추억으로 계산해 드릴게요.<br/>영수증은 선물이에요.</p>
 <i class="px tree" style="left:300px;top:584px;width:44px;height:56px"></i>
 <i class="px tree" style="left:334px;top:612px;width:33px;height:42px"></i>
 <i class="px holly" style="left:28px;top:619px"></i>
@@ -158,7 +158,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px snow" style="left:262px;top:138px"></i><i class="px snow" style="left:300px;top:262px"></i>
 <i class="px snow" style="left:58px;top:322px"></i><i class="px snow" style="left:64px;top:690px"></i>
 <i class="px snow" style="left:302px;top:690px"></i>
-<div class="abs signlabel mono">SIGNATURE · 서명이나 하고 싶은 말을 써 주세요</div>
+<div class="abs signlabel mono">SIGNATURE · 사랑하는 이에게 메모를 남겨주세요.</div>
 <div class="abs pad">
 <div class="x">X</div><div class="line"></div>
 <canvas id="padcanvas"></canvas>
@@ -183,7 +183,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="crop" style="right:16px;top:88px;border-top-width:3px;border-right-width:3px"></i>
 <i class="crop" style="left:16px;top:340px;border-bottom-width:3px;border-left-width:3px"></i>
 <i class="crop" style="right:16px;top:340px;border-bottom-width:3px;border-right-width:3px"></i>
-<div class="label mono" id="vflabel">CAMERA PREVIEW</div>
+<div class="label mono" id="vflabel">LOVE IS ALL</div>
 <div class="count dot" id="count"></div>
 <div class="guide" id="guide">둘이 함께 화면 안으로 들어와 주세요</div>
 <div class="flash" id="flash"></div>
@@ -194,7 +194,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <div class="abs mode" id="mode" role="group" aria-label="사진 모드"><button data-mode="color" class="on" aria-pressed="true">컬러</button><button data-mode="mono" aria-pressed="false">흑백</button></div>
 <i class="px tree" style="left:24px;top:770px;width:33px;height:42px"></i>
 <i class="px tree" style="left:333px;top:770px;width:33px;height:42px"></i>
-<div class="abs foot dot">YONGDU PHOTO STUDIO</div>
+<div class="abs foot dot">@YONGDUTABLE</div>
 </section>
 <!-- 04 사진 고르기 -->
 <section class="screen paperbg" id="s4">
@@ -751,7 +751,7 @@ if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new E
 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
 if (current !== 's3') { stopCamera(); return; }
 video.srcObject = stream; await video.play().catch(() => {});
-camOK = true; $('vflabel').style.display = 'none';
+camOK = true; $('vflabel').style.display = 'block'; $('vflabel').textContent = 'LOVE IS ALL';
 $('guide').textContent = '둘이 함께 화면 안으로 들어와 주세요';
 } catch (e) {
 camOK = false;
