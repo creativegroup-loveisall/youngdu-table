@@ -109,15 +109,15 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .thumb.sel::after { content:"✓"; position:absolute; right:6px; top:6px; width:18px; height:18px; border-radius:50%; background:var(--red); color:#fff; font:700 11px/18px "Noto Sans KR", sans-serif; text-align:center; }
 #s4 .body { left:28px; top:520px; width:300px; font-size:14px; line-height:21px; color:var(--gray); margin:0; }
 /* 05 */
-#s5 { height:1138px; background:#b40c26 var(--redbg) top center/390px auto no-repeat; }
+#s5 { height:var(--s5h); background:#b40c26 var(--redbg) top center/390px auto repeat-y; }
 .slot { left:22px; top:50px; width:346px; height:50px; background:center/100% 100% no-repeat; pointer-events:none; }
 .slot.back { background-image:var(--slotback); }
 .slot.front { background-image:var(--slotfront); }
-.rclip { left:51px; top:70px; width:288px; height:930px; overflow:hidden; }
-.rclip canvas { position:absolute; left:0; top:0; width:288px; height:930px; transform:translateY(-100%); }
-.rclip canvas.print { animation:print 3.4s steps(26, end) .25s forwards; }
+.rclip { left:51px; top:70px; width:288px; height:var(--rh); overflow:hidden; }
+.rclip canvas { position:absolute; left:0; top:0; width:288px; height:var(--rh); transform:translateY(-100%); }
+.rclip canvas.print { animation:print 4.6s steps(38, end) .25s forwards; }
 @keyframes print { to { transform:translateY(0); } }
-.actions { left:28px; top:1022px; width:334px; height:92px; opacity:0; transition:opacity .5s; }
+.actions { left:28px; top:var(--acty); width:334px; height:92px; opacity:0; transition:opacity .5s; }
 .actions.on { opacity:1; }
 .actions .ghost { box-shadow:inset 0 0 0 1.5px var(--paper); color:var(--paper); }
 .actions .links { position:absolute; left:0; width:100%; top:68px; text-align:center; font-size:13px; color:var(--paper); opacity:.85; }
@@ -682,7 +682,7 @@ kids.forEach((el) => { if (el.classList.contains('snow') && origTop(el) >= 680 &
 return Math.max(0, -d) - need;
 }
 function fit() {
-const base = current === 's5' ? 1138 : 844;
+const base = current === 's5' ? 1138 + EXTRA : 844;
 const vw = window.innerWidth, vh = window.innerHeight;
 const phone = vw <= 600;
 let s, H;
@@ -843,9 +843,18 @@ $('retake2').onclick = () => { state.cuts = []; go('s3'); };
 $('toreceipt').onclick = () => go('s5');
 $('again').onclick = (e) => { e.stopPropagation(); state.cuts = []; go('s3'); };
 /* ---------------- 05 영수증 ---------------- */
-const RW = 288, RH = 930;
-const PHOTO = { x: 9, y: 320, w: 248, h: 194 };      // 영수증 안 사진 자리
-const SIGN = { centerX: 144, bottom: 792, width: 178, maxHeight: 92, rotation: -3 }; // SIGNATURE 라인 위
+// 영수증 원본(288×930)의 사진 자리(194px)를 4컷 세로 띠(4:3 × 4)로 늘려서 인쇄
+const RW = 288, BASE_H = 930;
+const SRC_PHOTO = { y: 320, h: 194 };                  // 원본 영수증의 사진 자리
+const CUT_W = 248, CUT_H = 186, CUT_GAP = 4;
+const PHOTO = { x: 9, y: 320, w: CUT_W, h: CUT_H * 4 + CUT_GAP * 3 };
+const EXTRA = PHOTO.h - SRC_PHOTO.h;                   // 늘어난 높이 (562)
+const RH = BASE_H + EXTRA;
+const PAPER_BAND = { y: 752, h: 30 };                  // 이어 붙일 깨끗한 종이 구간 (원본 기준)
+const SIGN = { centerX: 144, bottom: 792 + EXTRA, width: 186, maxHeight: 96, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
+document.documentElement.style.setProperty('--rh', RH + 'px');
+document.documentElement.style.setProperty('--s5h', 1138 + EXTRA + 'px');
+document.documentElement.style.setProperty('--acty', 1022 + EXTRA + 'px');
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function ditherPhoto(srcCanvas, w, h) {
 const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -927,17 +936,23 @@ const ctx = canvas.getContext('2d');
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 ctx.clearRect(0, 0, RW, RH);
 const base = await loadImg(A.receipt);
-if (base) ctx.drawImage(base, 0, 0, RW, RH);
-else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(0, 0, RW, RH); }
-const picked = state.cuts[state.picked];
-let paperCol = '#efeeea';
 if (base) {
-const px = ctx.getImageData((PHOTO.x + 30) * dpr, (PHOTO.y - 4) * dpr, 1, 1).data;
-paperCol = `rgb(${px[0]},${px[1]},${px[2]})`;
+const k = base.naturalWidth / RW; // 원본 픽셀 배율
+const topH = SRC_PHOTO.y, botY = SRC_PHOTO.y + SRC_PHOTO.h;
+ctx.drawImage(base, 0, 0, base.naturalWidth, topH * k, 0, 0, RW, topH);
+ctx.drawImage(base, 0, botY * k, base.naturalWidth, (BASE_H - botY) * k, 0, botY + EXTRA, RW, BASE_H - botY);
+// 가운데: 깨끗한 종이 구간을 번갈아 뒤집어 이어 붙임
+for (let y = topH, n = 0; y < botY + EXTRA; y += PAPER_BAND.h, n++) {
+const h = Math.min(PAPER_BAND.h, botY + EXTRA - y);
+ctx.save();
+if (n % 2) { ctx.translate(0, y + h); ctx.scale(1, -1); ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, h * k, 0, 0, RW, h); }
+else ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, h * k, 0, y, RW, h);
+ctx.restore();
 }
-ctx.fillStyle = paperCol; ctx.fillRect(PHOTO.x - 1, PHOTO.y - 1, PHOTO.w + 2, PHOTO.h + 2);
-// 4컷을 2×2 로 인쇄
-const GAP = 3, CW2 = (PHOTO.w - GAP) / 2, CH2 = (PHOTO.h - GAP) / 2;
+} else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(0, 0, RW, RH); }
+const picked = state.cuts[state.picked];
+// 4컷을 세로 한 줄로 인쇄 (네컷 사진처럼)
+const CW2 = CUT_W, CH2 = CUT_H;
 const tag = (text, x, y, red) => {
 ctx.font = '700 6.5px "Space Mono", monospace'; ctx.textBaseline = 'middle';
 const w = ctx.measureText(text).width + 6;
@@ -947,7 +962,7 @@ ctx.fillStyle = red ? '#fff' : '#1a1a1a'; ctx.fillText(text, x + 3, y + 5.3);
 };
 for (let i = 0; i < TOTAL_CUTS; i++) {
 const cut = state.cuts[i]; if (!cut) continue;
-const cx = PHOTO.x + (i % 2) * (CW2 + GAP), cy = PHOTO.y + Math.floor(i / 2) * (CH2 + GAP);
+const cx = PHOTO.x, cy = PHOTO.y + i * (CUT_H + CUT_GAP);
 const img = state.thermal
 ? ditherPhoto(cut.canvas, Math.round(CW2 * 1.5), Math.round(CH2 * 1.5))
 : colorPrint(cut.canvas, Math.round(CW2 * dpr), Math.round(CH2 * dpr));
@@ -955,12 +970,12 @@ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled
 ctx.drawImage(img, cx, cy, CW2, CH2); ctx.restore();
 const isPick = false;
 if (isPick) { ctx.strokeStyle = '#C8102E'; ctx.lineWidth = 2; ctx.strokeRect(cx + 1, cy + 1, CW2 - 2, CH2 - 2); }
-tag('0' + (i + 1) + (isPick ? '  PICKED' : ''), cx + 4, cy + CH2 - 14, isPick);
+tag('CUT 0' + (i + 1), cx + 5, cy + CH2 - 15, isPick);
 }
 // 02에서 쓴 메뉴를 영수증 메뉴 줄(위 3줄)에 다시 인쇄
 // 기존 글자 자리는 같은 줄 가운데의 빈 종이를 떼어 와 덮어서 종이 질감을 유지
 if (state.menu) {
-const ROWS = [543.5, 558.5, 573.5];
+const ROWS = [543.5, 558.5, 573.5].map((v) => v + EXTRA);
 state.menu.forEach((m, k) => {
 const y = ROWS[k]; if (y == null) return;
 eraseText(ctx, dpr, 10, y - 2.5, 96, 13);
@@ -988,16 +1003,16 @@ if (document.fonts && document.fonts.ready) await document.fonts.ready;
 receiptReady = buildReceipt();
 await receiptReady;
 void canvas.offsetWidth; canvas.classList.add('print');
-setTimeout(() => $('actions').classList.add('on'), 3500);
+setTimeout(() => $('actions').classList.add('on'), 4700);
 }
 async function exportImage() {
 await receiptReady;
-const S = 3, W = 390, H = 1012;
+const S = 3, W = 390, H = 1012 + EXTRA;
 const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
 const x = c.getContext('2d'); x.scale(S, S);
 const bg = await loadImg(A.redbg);
 x.fillStyle = '#b40c26'; x.fillRect(0, 0, W, H);
-if (bg) x.drawImage(bg, 0, 0, 390, 390 * bg.height / bg.width);
+if (bg) { const bh = 390 * bg.height / bg.width; for (let y = 0; y < H; y += bh) x.drawImage(bg, 0, y, 390, bh); }
 const back = await loadImg(A.slotback), front = await loadImg(A.slotfront);
 if (back) x.drawImage(back, 22, 50, 346, 50);
 x.drawImage($('receipt'), 51, 70, RW, RH);
