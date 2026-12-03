@@ -40,9 +40,9 @@ body { font-family:"Noto Sans KR", system-ui, sans-serif; color:var(--ink); -web
 .step { position:absolute; right:0; top:3px; font-size:10px; letter-spacing:.02em; }
 h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px "Noto Sans KR", sans-serif; letter-spacing:-.02em; }
 /* 01 */
-#s1 .body { left:30px; top:529px; width:260px; font-size:15px; line-height:23px; color:var(--gray); margin:0; }
+#s1 .body { left:30px; top:538px; width:260px; font-size:12px; line-height:18px; color:var(--gray); margin:0; }
 #s1 .disc { left:0; width:390px; text-align:center; top:762px; font-size:11px; color:var(--gray); }
-#s1 .foot { left:0; width:390px; text-align:center; top:794px; font-size:10px; line-height:13px; color:#c9c9c9; letter-spacing:.02em; }
+#s1 .foot { left:0; width:390px; text-align:center; top:794px; font-size:10px; line-height:13px; color:#d5d5d5; }
 /* 02 */
 .bill { left:28px; top:162px; width:334px; height:166px; background:#fff; padding:18px 20px; box-shadow:0 1px 0 rgba(0,0,0,.04); }
 .bill .meta { font-size:10px; color:var(--gray); margin:0 0 8px; }
@@ -59,6 +59,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .hint { left:28px; top:632px; font-size:12px; color:var(--red); }
 /* 03 */
 #s3 { background:#141414; color:#fff; }
+#s3 .snow { filter:brightness(0) invert(1); } /* 03 어두운 화면의 눈송이는 흰색 */
 #s3 .step { color:#fff; }
 #s3 .cutno { position:absolute; right:0; top:1px; font-size:13px; color:var(--red); }
 .vf { left:24px; top:64px; width:342px; height:456px; background:#3a3a3a; border-radius:4px; overflow:hidden; }
@@ -121,7 +122,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <!-- 01 랜딩 -->
 <section class="screen paperbg on" id="s1">
 <div class="topbar">
-<span class="abs dot" style="left:0;top:1px;font-size:13px">@YONGDU TABLE</span>
+<span class="abs mono" style="left:0;top:2px;font-size:11px;letter-spacing:.02em">@YONGDUTABLE</span>
 <span class="step mono">12.24 · TABLE 02</span>
 </div>
 <i class="px divider" style="left:40px;top:60px;width:310px;height:3px"></i>
@@ -135,9 +136,10 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px snow" style="left:20px;top:90px"></i><i class="px snow" style="left:352px;top:120px"></i>
 <i class="px snow" style="left:200px;top:600px"></i><i class="px snow" style="left:110px;top:640px"></i>
 <i class="px snow" style="left:250px;top:560px"></i>
+<i class="px snow" style="left:360px;top:790px"></i><i class="px snow" style="left:24px;top:800px"></i>
 <button class="btn solid" style="left:28px;top:694px;width:334px" data-go="s2">네, 맛있게 먹었어요&nbsp;&nbsp;→</button>
 <div class="abs disc">* 실제 결제가 아닌 사진 촬영 서비스예요</div>
-<div class="abs foot">사랑만능주의 크리에이티브 그룹,<br/><span class="mono">LOVE IS ALL</span></div>
+<div class="abs foot">사랑만능주의 크리에이티브 그룹,<br/><span style="font-size:11px">LOVE IS ALL</span></div>
 </section>
 <!-- 02 계산·서명 -->
 <section class="screen paperbg" id="s2">
@@ -155,9 +157,8 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px divider" style="position:relative;display:block;width:294px"></i>
 <div class="row total"><span>TOTAL [ LOVE ]</span><span>FOREVER</span></div>
 </div>
-<i class="px snow" style="left:262px;top:138px"></i><i class="px snow" style="left:300px;top:262px"></i>
-<i class="px snow" style="left:58px;top:322px"></i><i class="px snow" style="left:64px;top:690px"></i>
-<i class="px snow" style="left:302px;top:690px"></i>
+<i class="px snow" style="left:300px;top:130px"></i><i class="px snow" style="left:78px;top:358px"></i>
+<i class="px snow" style="left:352px;top:680px"></i><i class="px snow" style="left:30px;top:690px"></i>
 <div class="abs signlabel mono">SIGNATURE · 사랑하는 이에게 메모를 남겨주세요.</div>
 <div class="abs pad">
 <div class="x">X</div><div class="line"></div>
@@ -173,6 +174,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <section class="screen" id="s3">
 <div class="topbar">
 <span class="step mono" style="left:0;right:auto">STEP 03 / 04</span>
+<i class="px snow" style="left:132px;top:3px"></i><i class="px snow" style="left:199px;top:3px"></i>
 <span class="cutno dot" id="cutno">CUT 1 / 4</span>
 </div>
 <div class="abs vf" id="vf">
@@ -189,6 +191,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <div class="flash" id="flash"></div>
 </div>
 <div class="abs cuts" id="cuts"></div>
+<i class="px snow" style="left:45px;top:628px"></i><i class="px snow" style="left:336px;top:618px"></i><i class="px snow" style="left:118px;top:643px"></i>
 <button class="link" id="retake" style="left:36px">다시 찍기</button>
 <button class="abs shutter" id="shutter" aria-label="촬영"><i></i></button>
 <div class="abs mode" id="mode" role="group" aria-label="사진 모드"><button data-mode="color" class="on" aria-pressed="true">컬러</button><button data-mode="mono" aria-pressed="false">흑백</button></div>
