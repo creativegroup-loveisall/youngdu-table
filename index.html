@@ -851,16 +851,17 @@ $('again').onclick = (e) => { e.stopPropagation(); state.cuts = []; go('s3'); };
 const RW = 288;
 const STORY_H = 390 * 16 / 9;                          // 693.3 — 화면 속 스토리 영역 = 저장 이미지(1080×1920)
 const PAPER_BAND = { y: 752, h: 30 };                  // 이어 붙일 깨끗한 종이 구간 (원본 기준)
-const GRID = { x: 10, w: 268, cellH: 97, gap: 4, pad: 2 };
+const GRID = { x: 12, w: 242, cellH: 89, gap: 4, pad: 2 };   // 점선·글자 폭(12~254)에 맞춤
+const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
-[0, 130],        // 상단 + 일러스트
+[8, 130],        // 상단 + 일러스트
 [145, 162],      // @yongdutable
 [204, 214],      // 점선
 { paper: GRID.pad * 2 + GRID.cellH * 2 + GRID.gap, photos: true },
 [524, 534],      // 점선
 [539, 600],      // 메뉴 4줄
 [606, 640],      // 점선 + TOTAL
-{ paper: 6 },
+{ paper: 30 },   // 서명이 TOTAL 을 덮지 않게 여백
 [755, 811],      // 서명 줄 + SIGNATURE
 [850, 930],      // 바코드 + 안내 문구 + 찢어진 끝
 ];
@@ -868,7 +869,7 @@ let RH = 0; const MAP = [];                            // 원본 y → 새 y 변
 SEGS.forEach((g) => { const h = Array.isArray(g) ? g[1] - g[0] : g.paper; MAP.push({ g, y: RH, h }); RH += h; });
 const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= m.g[0] && srcY < m.g[1]); return m ? m.y + srcY - m.g[0] : null; };
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
-const SIGN = { centerX: 144, bottom: toY(792), width: 176, maxHeight: 70, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
+const SIGN = { centerX: 133, bottom: toY(792), width: 170, maxHeight: 54, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
 const loadImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 function ditherPhoto(srcCanvas, w, h) {
@@ -953,14 +954,14 @@ ctx.clearRect(0, 0, RW, RH);
 const base = await loadImg(A.receipt);
 if (base) {
 const k = base.naturalWidth / RW; // 원본 픽셀 배율
-const seams = [];
+const seams = [], paperBlocks = [];
 MAP.forEach(({ g, y, h }) => {
 if (Array.isArray(g)) {
 ctx.drawImage(base, 0, g[0] * k, base.naturalWidth, h * k, 0, y, RW, h);
 if (y > 0) seams.push(y); // 경계는 아래에서 깨끗한 종이로 살짝 덮어 이음새를 숨김
 return;
 }
-seams.push(y);
+seams.push(y); paperBlocks.push([y, h]);
 for (let yy = y, n = 0; yy < y + h; yy += PAPER_BAND.h, n++) { // 빈 종이를 번갈아 뒤집어 이어 붙임
 const hh = Math.min(PAPER_BAND.h, y + h - yy);
 ctx.save();
@@ -969,6 +970,12 @@ else ctx.drawImage(base, 0, PAPER_BAND.y * k, base.naturalWidth, hh * k, 0, yy, 
 ctx.restore();
 }
 });
+// 이어 붙인 종이 밝기를 바로 위 종이에 맞춤
+const meanL = (yy, hh) => { const d = ctx.getImageData(30 * dpr, yy * dpr, 220 * dpr, Math.max(1, hh * dpr)).data; let s2 = 0, n2 = 0; for (let q = 0; q < d.length; q += 16) { const l = (d[q] + d[q + 1] + d[q + 2]) / 3; if (l > 150) { s2 += l; n2++; } } return n2 ? s2 / n2 : 0; };
+paperBlocks.forEach(([y, h]) => {
+const above = meanL(y - 6, 5), mine = meanL(y + 2, h - 4);
+if (above && mine && mine > above) { const r = above / mine; ctx.save(); ctx.globalCompositeOperation = 'multiply'; const v = Math.round(255 * r); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, y, RW, h); ctx.restore(); }
+});
 seams.forEach((y) => {
 const F = 4, t = document.createElement('canvas'); t.width = RW * dpr; t.height = F * 2 * dpr;
 const tx = t.getContext('2d'); tx.drawImage(base, 0, (PAPER_BAND.y + 8) * k, base.naturalWidth, F * 2 * k, 0, 0, t.width, t.height);
@@ -976,7 +983,8 @@ const gr = tx.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(0, 'rgba(
 tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, t.width, t.height);
 ctx.drawImage(t, 0, y - F, RW, F * 2);
 });
-} else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(0, 0, RW, RH); }
+ctx.clearRect(0, 0, EDGE.l, RH); ctx.clearRect(EDGE.r, 0, RW - EDGE.r, RH); // 양옆을 곧게
+} else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(EDGE.l, 0, EDGE.r - EDGE.l, RH); }
 const picked = state.cuts[state.picked];
 // 4컷을 2×2 로 크게 인쇄
 const CW2 = (GRID.w - GRID.gap) / 2, CH2 = GRID.cellH;
