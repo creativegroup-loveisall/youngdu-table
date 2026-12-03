@@ -44,8 +44,17 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #s1 .disc { left:0; width:390px; text-align:center; top:762px; font-size:11px; color:var(--gray); }
 #s1 .foot { left:0; width:390px; text-align:center; top:794px; font-size:10px; line-height:13px; color:#d5d5d5; }
 /* 02 */
-.bill { left:28px; top:162px; width:334px; height:166px; background:#fff; padding:18px 20px; box-shadow:0 1px 0 rgba(0,0,0,.04); }
-.bill .meta { font-size:10px; color:var(--gray); margin:0 0 8px; }
+.bill { left:28px; top:162px; width:334px; height:166px; background:#fbfaf6; padding:18px 20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+/* 찢어진 감열지 위·아래 끝 */
+.bill::before, .bill::after { content:""; position:absolute; left:0; right:0; height:6px; background-repeat:repeat-x; background-size:8px 6px; }
+.bill::before { top:-6px; background-image:linear-gradient(135deg, transparent 50%, #fbfaf6 50%), linear-gradient(225deg, transparent 50%, #fbfaf6 50%); background-position:0 0, 4px 0; background-size:8px 6px; }
+.bill::after { bottom:-6px; background-image:linear-gradient(45deg, transparent 50%, #fbfaf6 50%), linear-gradient(-45deg, transparent 50%, #fbfaf6 50%); background-position:0 0, 4px 0; background-size:8px 6px; transform:scaleY(-1); }
+.bill .meta { display:flex; justify-content:space-between; }
+.bill .meta .edit { color:var(--red); font-family:"Noto Sans KR", sans-serif; font-size:10px; }
+.bill input.menu { flex:1; min-width:0; margin-right:12px; height:18px; padding:0; border:0; border-bottom:1px dashed #b9b4aa; background:transparent; font:400 12px/18px "Space Mono", "Noto Sans KR", monospace; color:var(--ink); text-transform:uppercase; border-radius:0; outline:none; -webkit-appearance:none; }
+.bill input.menu::placeholder { color:#a8a49b; text-transform:uppercase; }
+.bill input.menu:focus { border-bottom:1.5px solid var(--red); }
+.bill .meta { font-size:10px; color:var(--gray); margin:0 0 8px; gap:8px; }
 .bill .row { display:flex; justify-content:space-between; font-size:12px; line-height:18px; height:18px; margin-bottom:8px; }
 .bill .row.total { font-weight:700; margin:0; }
 .bill .divider { height:3px; margin:2px 0 8px; }
@@ -150,10 +159,10 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <h1 class="title">오늘의 식사를<br/>계산할게요</h1>
 <i class="px holly" style="left:322px;top:84px"></i>
 <div class="abs bill mono">
-<p class="meta">TABLE NO. 02 · GUESTS 2</p>
-<div class="row"><span>ROAST CHICKEN</span><span>1 HUG</span></div>
-<div class="row"><span>CHRISTMAS CAKE</span><span>2 KISSES</span></div>
-<div class="row"><span>MULLED WINE x2</span><span>3 LAUGHS</span></div>
+<p class="meta"><span>TABLE NO. 02 · GUESTS 2</span><span class="edit">✎ 오늘 먹은 메뉴를 써 주세요</span></p>
+<div class="row"><input class="menu" maxlength="18" placeholder="ROAST CHICKEN" autocomplete="off" enterkeyhint="next" aria-label="메뉴 1"><span>1 HUG</span></div>
+<div class="row"><input class="menu" maxlength="18" placeholder="CHRISTMAS CAKE" autocomplete="off" enterkeyhint="next" aria-label="메뉴 2"><span>2 KISSES</span></div>
+<div class="row"><input class="menu" maxlength="18" placeholder="MULLED WINE x2" autocomplete="off" enterkeyhint="done" aria-label="메뉴 3"><span>3 LAUGHS</span></div>
 <i class="px divider" style="position:relative;display:block;width:294px"></i>
 <div class="row total"><span>TOTAL [ LOVE ]</span><span>FOREVER</span></div>
 </div>
@@ -712,16 +721,18 @@ if (id === 's5') printReceipt();
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
-function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; pad.clear(); }
+function resetAll() { state.cuts = []; state.picked = 0; state.signature = null; state.menu = null; pad.clear(); document.querySelectorAll('#s2 input.menu').forEach((el) => { el.value = ''; }); }
 /* ---------------- 02 서명 ---------------- */
 const pad = new YongduSignature.SignaturePad($('padcanvas'), {
 color: '#C8102E', minWidth: 1.6, maxWidth: 3.2,
 onChange: () => { $('signed').disabled = pad.isEmpty(); },
 });
 $('erase').onclick = () => pad.clear();
+document.querySelectorAll('#s2 input.menu').forEach((el, k, all) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); (all[k + 1] || el).focus(); if (!all[k + 1]) el.blur(); } }));
 $('rewrite').onclick = () => pad.clear();
 $('signed').onclick = () => {
 state.signature = pad.getData();
+state.menu = [...document.querySelectorAll('#s2 input.menu')].map((el) => el.value.trim() || el.placeholder);
 try { sessionStorage.setItem('yongdu.signature', JSON.stringify(state.signature)); } catch (_) {}
 state.cuts = [];
 go('s3');
@@ -889,6 +900,24 @@ d[i] = Math.max(0, Math.min(255, r + n + cn)); d[i + 1] = Math.max(0, Math.min(2
 x.putImageData(im, 0, 0);
 return c;
 }
+// 영수증 원래 글자 지우기: 어두운 글자 픽셀만 골라, 같은 줄 양옆의 종이 색으로 메움
+function eraseText(ctx, dpr, x, y, w, h) {
+const X = Math.round(x * dpr), Y = Math.round(y * dpr), W = Math.round(w * dpr), H = Math.round(h * dpr);
+const pad = Math.round(6 * dpr);
+const im = ctx.getImageData(X - pad, Y, W + 2 * pad, H), d = im.data, IW = W + 2 * pad;
+const lum = (i) => (d[i] + d[i + 1] + d[i + 2]) / 3;
+const m = new Uint8Array(IW * H);
+for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < IW; xx++) if (lum((yy * IW + xx) * 4) < 175) m[yy * IW + xx] = 1;
+const m2 = new Uint8Array(IW * H); const r = Math.max(1, Math.round(dpr));
+for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < IW; xx++) if (m[yy * IW + xx]) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const Y2 = yy + dy, X2 = xx + dx; if (Y2 >= 0 && Y2 < H && X2 >= 0 && X2 < IW) m2[Y2 * IW + X2] = 1; }
+for (let yy = 0; yy < H; yy++) for (let xx = pad; xx < IW - pad; xx++) {
+const k = yy * IW + xx; if (!m2[k]) continue;
+let acc = [0, 0, 0], n = 0;
+for (const st of [-1, 1, -IW, IW]) { for (let t = 1; t < IW; t++) { const kk = k + st * t; if (kk < 0 || kk >= IW * H) break; if (!m2[kk]) { const q = kk * 4; acc[0] += d[q]; acc[1] += d[q + 1]; acc[2] += d[q + 2]; n++; break; } } }
+if (n) { const q = k * 4, j = (Math.random() - 0.5) * 4; d[q] = acc[0] / n + j; d[q + 1] = acc[1] / n + j; d[q + 2] = acc[2] / n + j; }
+}
+ctx.putImageData(im, X - pad, Y);
+}
 let receiptReady = null;
 async function buildReceipt() {
 const canvas = $('receipt');
@@ -927,6 +956,25 @@ ctx.drawImage(img, cx, cy, CW2, CH2); ctx.restore();
 const isPick = false;
 if (isPick) { ctx.strokeStyle = '#C8102E'; ctx.lineWidth = 2; ctx.strokeRect(cx + 1, cy + 1, CW2 - 2, CH2 - 2); }
 tag('0' + (i + 1) + (isPick ? '  PICKED' : ''), cx + 4, cy + CH2 - 14, isPick);
+}
+// 02에서 쓴 메뉴를 영수증 메뉴 줄(위 3줄)에 다시 인쇄
+// 기존 글자 자리는 같은 줄 가운데의 빈 종이를 떼어 와 덮어서 종이 질감을 유지
+if (state.menu) {
+const ROWS = [543.5, 558.5, 573.5];
+state.menu.forEach((m, k) => {
+const y = ROWS[k]; if (y == null) return;
+eraseText(ctx, dpr, 10, y - 2.5, 96, 13);
+const t0 = m.toUpperCase(), ko = /[ㄱ-힣]/.test(m);
+ctx.save();
+ctx.fillStyle = '#333'; ctx.shadowColor = 'rgba(30,30,30,.55)'; ctx.shadowBlur = 0.6;
+ctx.textBaseline = 'alphabetic';
+ctx.font = ko ? '700 9px "Noto Sans KR", sans-serif' : '700 9.3px "Space Mono", monospace';
+let t = t0; const maxW = 190;
+while (ctx.measureText(t).width > maxW && t.length > 1) t = t.slice(0, -2) + '…';
+ctx.translate(12.5, y + 8.2); if (!ko) ctx.scale(1, 1.22);
+ctx.fillText(t, 0, 0);
+ctx.restore();
+});
 }
 const sig = state.signature || JSON.parse(sessionStorage.getItem('yongdu.signature') || 'null');
 if (sig) YongduSignature.renderMarkerSignature(ctx, sig, Object.assign({ resolution: dpr }, SIGN));
