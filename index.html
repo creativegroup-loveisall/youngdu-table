@@ -810,9 +810,9 @@ if (ink[r] && r > 0 && !ink[r - 1]) { t += 25 + R() * 15; burst = 0; }   // 글�
 at.push(t);
 off.push(ink[r] && R() < 0.07 ? (R() < 0.5 ? -1 : 1) * (0.5 + R() * 0.7) : 0); // 가끔 어긋난 채로 남는 줄
 if (!ink[r]) { t += 1.5; continue; }
-if (burst <= 0) { burst = 4 + Math.floor(R() * 6); }                 // 이번에 한꺼번에 찍을 줄 수
+if (burst <= 0) { burst = 7 + Math.floor(R() * 8); }                 // 이번에 한꺼번에 찍을 줄 수
 t += 1.5 + R() * 2; burst--;
-if (burst === 0) t += R() < 0.15 ? 40 + R() * 20 : 15 + R() * 12;     // 멈춤: 짧게 / 가끔 길게
+if (burst === 0) t += R() < 0.35 ? 45 + R() * 25 : 10 + R() * 8;     // 치직: 가끔 확실하게 멈칫
 }
 const END = t + 220;
 const k = IH / H; // 원본 px / css px
@@ -825,9 +825,12 @@ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
 let done = 0; while (done < rows && at[done] <= el) done++;
 const headY = Math.min(H, (done * PITCH) / k);
 // 다 찍힌 부분 (마지막 몇 줄은 따로)
+// 멈칫하는 동안(마지막 줄이 찍힌 지 14ms 이상) 막 찍힌 줄들이 치직거림
+const lastAge = done > 0 ? el - at[done - 1] : 0, stall = done > 0 && done < rows && lastAge > 14 && lastAge < 90;
 for (let r = 0; r < done; r++) {
 if (!ink[r]) continue;
 const age = el - at[r];
+if (stall && done - r <= 5) { ctx.globalAlpha = 0.55 + R() * 0.45; ctx.drawImage(img, 0, r * PITCH, IW, PITCH, off[r] + (R() - 0.5) * 3.2, (r * PITCH) / k, W, PITCH / k); continue; }
 const a = Math.min(1, 0.35 + age / 80);               // 감열 발색: 연하게 → 진하게
 const jx = off[r] + (age < 90 ? (R() - 0.5) * 2 : 0); // 막 찍힌 줄 좌우 떨림 (+ 남는 어긋남)
 ctx.globalAlpha = a;
@@ -836,8 +839,8 @@ ctx.drawImage(img, 0, r * PITCH, IW, PITCH, jx, (r * PITCH) / k, W, PITCH / k);
 ctx.globalAlpha = 1;
 if (el < END - 120 && done < rows) {
 // 프린터 헤드 라인 + 잔점
-const fresh = done > 0 && el - at[done - 1] < 40 && ink[done - 1];   // 막 찍는 중일 때만 잔점
-if (fresh) { ctx.fillStyle = 'rgba(20,20,20,.5)'; for (let n = 0; n < 4; n++) ctx.fillRect(R() * W, headY + R() * 2.5, 0.9, 0.9); }
+const fresh = done > 0 && el - at[done - 1] < 40 && ink[done - 1];   // 막 찍는 중·치직일 때 잔점
+if (fresh || stall) { ctx.fillStyle = 'rgba(20,20,20,.55)'; for (let n = 0; n < (stall ? 10 : 4); n++) ctx.fillRect(R() * W, headY - 3 + R() * 6, 0.9, 0.9); }
 }
 if (el < END) requestAnimationFrame(draw);
 else { s1.classList.remove('printing-title'); cv.style.display = 'none'; }
