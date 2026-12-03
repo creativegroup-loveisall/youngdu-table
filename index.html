@@ -1002,17 +1002,18 @@ const RW = 288;
 const STORY_H = 390 * 16 / 9;                          // 693.3 — 화면 속 스토리 영역 = 저장 이미지(1080×1920)
 const PAPER_BAND = { y: 752, h: 30 };                  // 이어 붙일 깨끗한 종이 구간 (원본 기준)
 const SHIFT = 10;                                      // 원본 내용(가운데 133)을 종이 가운데(143)로 옮김
-const GRID = { x: 12 + SHIFT, w: 242, cellH: 89, gap: 4, pad: 2 };   // 점선·글자 폭에 맞춤
+const GRID = { x: 12 + SHIFT, w: 242, cellH: 86, gap: 4, pad: 2 };   // 점선·글자 폭에 맞춤
 const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
 [20, 130],       // 상단 + 일러스트 (윗부분은 프린터 안에 가려짐)
-[145, 162],      // @yongdutable
-[204, 214],      // 점선
+[145, 200],      // @yongdutable + 문구 + 주소·전화
+[204, 300],      // 점선 + CHRISTMAS PHOTO RECEIPT + DATE·TIME·TABLE·GUESTS
+[303, 312],      // 점선
 { paper: GRID.pad * 2 + GRID.cellH * 2 + GRID.gap, photos: true },
 [524, 534],      // 점선
 [539, 600],      // 메뉴 4줄
 [606, 640],      // 점선 + TOTAL
-{ paper: 24 },   // 서명이 TOTAL 을 덮지 않게 여백
+{ paper: 14 },   // 서명이 TOTAL 을 덮지 않게 여백
 [755, 811],      // 서명 줄 + SIGNATURE
 [850, 930],      // 바코드 + 안내 문구 + 찢어진 끝
 ];
@@ -1020,7 +1021,7 @@ let RH = 0; const MAP = [];                            // 원본 y → 새 y 변
 SEGS.forEach((g) => { const h = Array.isArray(g) ? g[1] - g[0] : g.paper; MAP.push({ g, y: RH, h }); RH += h; });
 const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= m.g[0] && srcY < m.g[1]); return m ? m.y + srcY - m.g[0] : null; };
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
-const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 170, maxHeight: 54, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
+const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 166, maxHeight: 46, rotation: -3, strokeWidth: 9 }; // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
 // 프린터+영수증을 스토리 안에서 최대한 크게: 위 16px, 아래 10px 여백
 const PRINT_TOP = 16, PRINT_BOTTOM = 10;
@@ -1157,17 +1158,6 @@ for (let xx = x0; xx < x1; xx++) { const q = (y * Wd + xx) * 4, l = L(q); if (d[
 }
 ctx.putImageData(im, 0, 0);
 })();
-// 맨 위 감열 글씨: 영수증 번호 · 찍은 시각 · 테이블 + 점선
-(() => {
-const now = new Date(), p2 = (v) => String(v).padStart(2, '0');
-const no = 'NO.' + String(1000 + Math.floor((now.getHours() * 60 + now.getMinutes()) % 9000)).padStart(4, '0');
-const line = `${no}   ${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}   TABLE 02`;
-ctx.save(); ctx.fillStyle = '#3a3a3a'; ctx.font = '700 7px "Space Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-ctx.shadowColor = 'rgba(40,40,40,.4)'; ctx.shadowBlur = 0.4;
-ctx.fillText(line, (EDGE.l + EDGE.r) / 2, 15);
-ctx.fillStyle = 'rgba(40,40,40,.75)'; for (let xx = 22; xx < 266; xx += 3.2) ctx.fillRect(xx, 20, 1.6, 0.8);
-ctx.restore();
-})();
 ctx.clearRect(0, 0, EDGE.l, RH); ctx.clearRect(EDGE.r, 0, RW - EDGE.r, RH); // 양옆을 곧게
 } else { ctx.fillStyle = '#f2f1ed'; ctx.fillRect(EDGE.l, 0, EDGE.r - EDGE.l, RH); }
 const picked = state.cuts[state.picked];
@@ -1211,6 +1201,18 @@ ctx.fillText(t, 0, 0);
 ctx.restore();
 });
 }
+// DATE · TIME 값을 찍은 순간으로 다시 인쇄 (원래 12/24/2026 07:24 PM)
+(() => {
+const now = new Date(), p2 = (v) => String(v).padStart(2, '0');
+const h12 = now.getHours() % 12 || 12, ap = now.getHours() < 12 ? 'AM' : 'PM';
+[[toY(239.5), `${p2(now.getMonth() + 1)}/${p2(now.getDate())}/${now.getFullYear()}`], [toY(255), `${p2(h12)}:${p2(now.getMinutes())} ${ap}`]].forEach(([y, v]) => {
+if (y == null) return;
+eraseText(ctx, dpr, 160 + SHIFT, y - 2.5, 98, 13);
+ctx.save(); ctx.fillStyle = '#333'; ctx.shadowColor = 'rgba(30,30,30,.55)'; ctx.shadowBlur = 0.6;
+ctx.font = '700 9.3px "Space Mono", monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+ctx.translate(252.5 + SHIFT, y + 8.2); ctx.scale(1, 1.22); ctx.fillText(v, 0, 0); ctx.restore();
+});
+})();
 const sig = state.signature || JSON.parse(sessionStorage.getItem('yongdu.signature') || 'null');
 if (sig) YongduSignature.renderMarkerSignature(ctx, sig, Object.assign({ resolution: dpr }, SIGN));
 return canvas;
