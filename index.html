@@ -679,6 +679,29 @@ const A = window.YONGDU_ASSETS || {};
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement.style;
 const cssUrl = (k) => (A[k] ? `url("${A[k]}")` : 'none');
+// 도트 프린터 '치직' 소리 (파일 없이 Web Audio로 합성). 브라우저 정책상 첫 터치 이후부터 소리가 나요.
+const SFX = (() => {
+let ac = null, buf = null;
+const get = () => {
+if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C();
+const n = Math.floor(ac.sampleRate * 0.6); buf = ac.createBuffer(1, n, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+return ac;
+};
+const unlock = () => { const a = get(); if (a && a.state === 'suspended') a.resume(); };
+['pointerdown', 'touchstart', 'keydown'].forEach((e) => window.addEventListener(e, unlock, { passive: true, capture: true }));
+function zzz(dur = 0.06, vol = 0.22, freq = 2800) {
+const a = get(); if (!a || a.state !== 'running') return;
+const t = a.currentTime, src = a.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.8 + Math.random() * 0.4;
+const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * (0.85 + Math.random() * 0.3); bp.Q.value = 1.1;
+const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+const ticks = Math.max(3, Math.round(dur / 0.011)); // 치-직: 짧은 바늘 타격이 빠르게 반복
+for (let k = 1; k < ticks; k++) g.gain.setValueAtTime(vol * (k % 2 ? 0.2 : 1) * (0.65 + Math.random() * 0.35), t + (k * dur) / ticks);
+g.gain.linearRampToValueAtTime(0, t + dur);
+src.connect(bp).connect(hp).connect(g).connect(a.destination); src.start(t, Math.random() * 0.4, dur + 0.03);
+}
+return { zzz };
+})();
 root.setProperty('--paper-img', cssUrl('paper'));
 ['snow', 'tree', 'holly', 'heart', 'divider', 'redbg', 'slotback', 'slotfront'].forEach((k) => root.setProperty('--' + k, cssUrl(k)));
 // 픽셀 장식(하트·트리·호랑가시·눈송이)을 감열지 도트 질감으로: 픽셀 1칸(4px)을 3×3 점으로, 점마다 잉크 농도 다르게
@@ -909,6 +932,7 @@ const el = now - t0;
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
 for (const g of glyphs) {
 const age = el - g.at; if (age < 0) continue;
+if (!g.snd) { g.snd = 1; SFX.zzz(0.07, 0.24); } // 글자가 찍힐 때 치직
 const sx = g.x0, sw = g.x1 - g.x0, sy = g.y0, sh = g.y1 - g.y0;
 const dx = sx / k, dy = sy / k, dw = sw / k, dh = sh / k;
 let ox = g.jx, oy = 0, a = 1;
@@ -1333,6 +1357,7 @@ if (document.fonts && document.fonts.ready) await document.fonts.ready;
 receiptReady = buildReceipt();
 await receiptReady;
 void canvas.offsetWidth; canvas.classList.add('print');
+for (let k = 0; k < 24; k++) setTimeout(() => { if (current === 's5') SFX.zzz(0.1, 0.16, 2400); }, 250 + k * 133); // 영수증이 나오는 동안 치직
 prepareStory();
 setTimeout(() => $('tab').classList.add('done'), 3500);
 }
@@ -1349,8 +1374,8 @@ const src = $('receipt'), rk = src.width / RW;
 const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
 const cx2 = cut.getContext('2d'); cx2.drawImage(src, 0, 0);
 // 위아래 끝은 커터로 자른 것처럼 곧게 (찢어진 모양 없음)
-const TOP = 17, BLEED = 9, MAXW = 289.8, sc = Math.min(MAXW / RW, (H - TOP + BLEED) / RH); // 피그마 04-2 위치
-const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = TOP;
+const M = 17, MAXW = 289.8, sc = Math.min(MAXW / RW, (H - M * 2) / RH); // 위아래 여백을 똑같이 17px
+const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - rh) / 2;
 x.save(); x.shadowColor = 'rgba(40,0,8,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 4;
 x.drawImage(cut, rx, ry, rw, rh); x.restore();
 return new Promise((res) => c.toBlob(res, 'image/png'));
