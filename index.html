@@ -62,8 +62,9 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 .bill .meta { display:flex; justify-content:space-between; }
 .bill .meta .edit { color:var(--red); font-family:"Noto Sans KR", sans-serif; font-size:10px; }
 .bill input.menu { flex:1; min-width:0; margin-right:12px; height:18px; padding:0; border:0; border-bottom:1px dashed #b9b4aa; background:transparent; font:400 12px/18px "Space Mono", "Noto Sans KR", monospace; color:var(--ink); text-transform:uppercase; border-radius:0; outline:none; -webkit-appearance:none; }
-.bill input.menu::placeholder { color:#a8a49b; text-transform:uppercase; }
-.bill input.menu:focus { border-bottom:1.5px solid var(--red); }
+.bill input.menu::placeholder { color:#c8102e; opacity:.55; text-transform:none; font:400 11px/18px "Noto Sans KR", sans-serif; letter-spacing:0; }
+.bill input.menu { background:rgba(200,16,46,.05); border-radius:2px 2px 0 0; padding:0 6px !important; border-bottom:1px dashed rgba(200,16,46,.45) !important; -webkit-appearance:none; } /* 직접 쓰는 칸으로 보이게 */
+.bill input.menu:focus { border-bottom:1.5px solid var(--red) !important; background:rgba(200,16,46,.08); }
 .bill .meta { font-size:10px; color:var(--gray); margin:0 0 8px; gap:8px; }
 .bill .row { display:flex; justify-content:space-between; font-size:12px; line-height:18px; height:18px; margin-bottom:8px; }
 .bill .row.total { font-weight:700; margin:0; }
@@ -203,9 +204,9 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px holly" style="left:322px;top:84px"></i>
 <div class="abs bill mono">
 <p class="meta"><span>TABLE NO. 02 · GUESTS 2</span><span class="edit">✎ 오늘 먹은 메뉴를 써 주세요</span></p>
-<div class="row"><input class="menu" maxlength="18" placeholder="ROAST CHICKEN" autocomplete="off" enterkeyhint="next" aria-label="메뉴 1"><span>1 HUG</span></div>
-<div class="row"><input class="menu" maxlength="18" placeholder="CHRISTMAS CAKE" autocomplete="off" enterkeyhint="next" aria-label="메뉴 2"><span>2 KISSES</span></div>
-<div class="row"><input class="menu" maxlength="18" placeholder="MULLED WINE x2" autocomplete="off" enterkeyhint="done" aria-label="메뉴 3"><span>3 LAUGHS</span></div>
+<div class="row"><input class="menu" maxlength="18" placeholder="✎ 여기에 메뉴를 적어주세요" data-def="ROAST CHICKEN" autocomplete="off" enterkeyhint="next" aria-label="메뉴 1"><span>1 HUG</span></div>
+<div class="row"><input class="menu" maxlength="18" placeholder="✎ 메뉴를 더 적어도 돼요" data-def="CHRISTMAS CAKE" autocomplete="off" enterkeyhint="next" aria-label="메뉴 2"><span>2 KISSES</span></div>
+<div class="row"><input class="menu" maxlength="18" placeholder="✎ 메뉴를 더 적어도 돼요" data-def="MULLED WINE x2" autocomplete="off" enterkeyhint="done" aria-label="메뉴 3"><span>3 LAUGHS</span></div>
 <i class="px divider" style="position:relative;display:block;width:294px"></i>
 <div class="row total"><span>TOTAL [ LOVE ]</span><span>FOREVER</span></div>
 </div>
@@ -969,7 +970,7 @@ $('signed').onclick = () => {
 if (!hasMenu()) { toast('오늘 먹은 메뉴를 먼저 써 주세요'); const b = document.querySelector('#s2 .bill'); b.classList.remove('need'); void b.offsetWidth; b.classList.add('need'); menuInputs()[0].focus(); return; }
 if (pad.isEmpty()) { toast('서명란에 메모를 남겨 주세요'); return; }
 state.signature = pad.getData();
-state.menu = [...document.querySelectorAll('#s2 input.menu')].map((el) => el.value.trim() || el.placeholder);
+state.menu = [...document.querySelectorAll('#s2 input.menu')].map((el) => el.value.trim() || el.dataset.def);
 try { sessionStorage.setItem('yongdu.signature', JSON.stringify(state.signature)); } catch (_) {}
 state.cuts = [];
 go('s3');
