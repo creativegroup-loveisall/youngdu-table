@@ -26,6 +26,8 @@ html, body { background:#b40c26 var(--redbgsym) center/cover no-repeat; } /* 폰
 html.dark, html.dark body { background:#141414; }
 body { font-family:"Noto Sans KR", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
 #stage { position:fixed; inset:0; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; }
+#stage { background:#b40c26 var(--redbgsym) center/cover no-repeat; } /* 사파리: 양옆 여백을 고정 레이어에서 직접 타탄으로 */
+html.dark #stage { background:#141414; }
 #stage.scroll { overflow-y:auto; -webkit-overflow-scrolling:touch; }
 #holder { position:relative; flex:none; }
 #board { position:absolute; left:0; top:0; width:390px; transform-origin:0 0; }
