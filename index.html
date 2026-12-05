@@ -22,11 +22,11 @@
 :root { --ink:#141414; --red:#C8102E; --gray:#6b6b6b; --paper:#F4EBDD; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin:0; height:100%; background:#e9e6e0; overflow:hidden; }
-html, body { background:#b40c26 var(--redbgsym) center/cover no-repeat; } /* 폰에서 화면이 살짝 축소될 때 생기는 양옆 여백도 타탄으로 */
+html, body { background:#b40c26; } /* 폰에서 화면이 살짝 축소될 때 생기는 양옆 여백도 타탄으로 */
 html.dark, html.dark body { background:#141414; }
 body { font-family:"Noto Sans KR", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
 #stage { position:fixed; inset:0; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; }
-#stage { background:#b40c26 var(--redbgsym) center/cover no-repeat; } /* 사파리: 양옆 여백을 고정 레이어에서 직접 타탄으로 */
+#stage { background:#b40c26 var(--redbgsym) center top/auto calc(1080px * var(--s, 1)) repeat-y; } /* 사파리: 양옆 여백을 고정 레이어에서 직접 타탄으로 */
 html.dark #stage { background:#141414; }
 #stage.scroll { overflow-y:auto; -webkit-overflow-scrolling:touch; }
 #holder { position:relative; flex:none; }
@@ -35,31 +35,31 @@ html.dark #stage { background:#141414; }
 .screen.on { display:block; }
 .abs { position:absolute; }
 .paperbg { background:
-  linear-gradient(90deg, transparent 15px, rgba(255,255,255,.9) 15px 16px, transparent 16px, transparent calc(100% - 16px), rgba(255,255,255,.9) calc(100% - 16px) calc(100% - 15px), transparent calc(100% - 15px)),
-  linear-gradient(90deg, transparent 15px, rgba(0,0,0,.035) 16px, transparent 24px, transparent calc(100% - 24px), rgba(0,0,0,.035) calc(100% - 16px), transparent calc(100% - 15px)),
-  var(--paper-img) center/calc(100% - 30px) 100% no-repeat,
-  linear-gradient(90deg, transparent 10px, rgba(25,0,5,.12) 13px, rgba(25,0,5,.42) 15px, transparent 15px, transparent calc(100% - 15px), rgba(25,0,5,.42) calc(100% - 15px), rgba(25,0,5,.12) calc(100% - 13px), transparent calc(100% - 10px)),
-  #b40c26 var(--redbgsym) center/auto 128% no-repeat; } /* 양옆에 밝은 빨강·크림 줄이 오도록 위치 맞춤 · 곧게 잘린 영수증 종이: 끝에 얇은 하이라이트 + 타탄 위로 떨어지는 그림자 */
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(255,255,255,.9) var(--e, 15px) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 1px), transparent calc(100% - var(--e, 15px) - 1px), rgba(255,255,255,.9) calc(100% - var(--e, 15px) - 1px) calc(100% - var(--e, 15px)), transparent calc(100% - var(--e, 15px))),
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(0,0,0,.035) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 9px), transparent calc(100% - var(--e, 15px) - 9px), rgba(0,0,0,.035) calc(100% - var(--e, 15px) - 1px), transparent calc(100% - var(--e, 15px))),
+  var(--paper-img) center/calc(100% - var(--e, 15px) * 2) 100% no-repeat,
+  linear-gradient(90deg, transparent calc(var(--e, 15px) - 5px), rgba(25,0,5,.12) calc(var(--e, 15px) - 2px), rgba(25,0,5,.42) var(--e, 15px), transparent var(--e, 15px), transparent calc(100% - var(--e, 15px)), rgba(25,0,5,.42) calc(100% - var(--e, 15px)), rgba(25,0,5,.12) calc(100% - var(--e, 15px) + 2px), transparent calc(100% - var(--e, 15px) + 5px)),
+  #b40c26 var(--redbgsym) center top/auto 1080px repeat-y; } /* 양옆에 밝은 빨강·크림 줄이 오도록 위치 맞춤 · 곧게 잘린 영수증 종이: 끝에 얇은 하이라이트 + 타탄 위로 떨어지는 그림자 */
 .mono { font-family:"Space Mono", "Noto Sans KR", monospace; }
 .dot { font-family:"Silkscreen", "Space Mono", monospace; }
 .px { position:absolute; background:center/contain no-repeat; pointer-events:none; }
 /* 영수증 시작점(1p 위)·끝점(2p 아래): 일자로 잘린 끝단 + 짧은 그림자 */
 #s1.paperbg { background:
-  linear-gradient(90deg, transparent 15px, rgba(255,255,255,.9) 15px 16px, transparent 16px, transparent calc(100% - 16px), rgba(255,255,255,.9) calc(100% - 16px) calc(100% - 15px), transparent calc(100% - 15px)) 0 10px/100% calc(100% - 10px) no-repeat,
-  linear-gradient(90deg, transparent 15px, rgba(0,0,0,.035) 16px, transparent 24px, transparent calc(100% - 24px), rgba(0,0,0,.035) calc(100% - 16px), transparent calc(100% - 15px)) 0 10px/100% calc(100% - 10px) no-repeat,
-  linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center 10px/calc(100% - 30px) 1px no-repeat,
-  var(--paper-img) center 10px/calc(100% - 30px) calc(100% - 10px) no-repeat,
-  linear-gradient(0deg, rgba(25,0,5,.42), rgba(25,0,5,.12) 45%, transparent) center 5px/calc(100% - 30px) 5px no-repeat,
-  linear-gradient(90deg, transparent 10px, rgba(25,0,5,.12) 13px, rgba(25,0,5,.42) 15px, transparent 15px, transparent calc(100% - 15px), rgba(25,0,5,.42) calc(100% - 15px), rgba(25,0,5,.12) calc(100% - 13px), transparent calc(100% - 10px)) 0 10px/100% calc(100% - 10px) no-repeat,
-  #b40c26 var(--redbgsym) center/auto 128% no-repeat; }
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(255,255,255,.9) var(--e, 15px) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 1px), transparent calc(100% - var(--e, 15px) - 1px), rgba(255,255,255,.9) calc(100% - var(--e, 15px) - 1px) calc(100% - var(--e, 15px)), transparent calc(100% - var(--e, 15px))) 0 10px/100% calc(100% - 10px) no-repeat,
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(0,0,0,.035) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 9px), transparent calc(100% - var(--e, 15px) - 9px), rgba(0,0,0,.035) calc(100% - var(--e, 15px) - 1px), transparent calc(100% - var(--e, 15px))) 0 10px/100% calc(100% - 10px) no-repeat,
+  linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center 10px/calc(100% - var(--e, 15px) * 2) 1px no-repeat,
+  var(--paper-img) center 10px/calc(100% - var(--e, 15px) * 2) calc(100% - 10px) no-repeat,
+  linear-gradient(0deg, rgba(25,0,5,.42), rgba(25,0,5,.12) 45%, transparent) center 5px/calc(100% - var(--e, 15px) * 2) 5px no-repeat,
+  linear-gradient(90deg, transparent calc(var(--e, 15px) - 5px), rgba(25,0,5,.12) calc(var(--e, 15px) - 2px), rgba(25,0,5,.42) var(--e, 15px), transparent var(--e, 15px), transparent calc(100% - var(--e, 15px)), rgba(25,0,5,.42) calc(100% - var(--e, 15px)), rgba(25,0,5,.12) calc(100% - var(--e, 15px) + 2px), transparent calc(100% - var(--e, 15px) + 5px)) 0 10px/100% calc(100% - 10px) no-repeat,
+  #b40c26 var(--redbgsym) center top/auto 1080px repeat-y; }
 #s2.paperbg { background:
-  linear-gradient(90deg, transparent 15px, rgba(255,255,255,.9) 15px 16px, transparent 16px, transparent calc(100% - 16px), rgba(255,255,255,.9) calc(100% - 16px) calc(100% - 15px), transparent calc(100% - 15px)) 0 0/100% calc(100% - 10px) no-repeat,
-  linear-gradient(90deg, transparent 15px, rgba(0,0,0,.035) 16px, transparent 24px, transparent calc(100% - 24px), rgba(0,0,0,.035) calc(100% - 16px), transparent calc(100% - 15px)) 0 0/100% calc(100% - 10px) no-repeat,
-  linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center bottom 10px/calc(100% - 30px) 1px no-repeat,
-  var(--paper-img) center top/calc(100% - 30px) calc(100% - 10px) no-repeat,
-  linear-gradient(180deg, rgba(25,0,5,.42), rgba(25,0,5,.12) 45%, transparent) center bottom 5px/calc(100% - 30px) 5px no-repeat,
-  linear-gradient(90deg, transparent 10px, rgba(25,0,5,.12) 13px, rgba(25,0,5,.42) 15px, transparent 15px, transparent calc(100% - 15px), rgba(25,0,5,.42) calc(100% - 15px), rgba(25,0,5,.12) calc(100% - 13px), transparent calc(100% - 10px)) 0 0/100% calc(100% - 10px) no-repeat,
-  #b40c26 var(--redbgsym) center/auto 128% no-repeat; }
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(255,255,255,.9) var(--e, 15px) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 1px), transparent calc(100% - var(--e, 15px) - 1px), rgba(255,255,255,.9) calc(100% - var(--e, 15px) - 1px) calc(100% - var(--e, 15px)), transparent calc(100% - var(--e, 15px))) 0 0/100% calc(100% - 10px) no-repeat,
+  linear-gradient(90deg, transparent var(--e, 15px), rgba(0,0,0,.035) calc(var(--e, 15px) + 1px), transparent calc(var(--e, 15px) + 9px), transparent calc(100% - var(--e, 15px) - 9px), rgba(0,0,0,.035) calc(100% - var(--e, 15px) - 1px), transparent calc(100% - var(--e, 15px))) 0 0/100% calc(100% - 10px) no-repeat,
+  linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center bottom 10px/calc(100% - var(--e, 15px) * 2) 1px no-repeat,
+  var(--paper-img) center top/calc(100% - var(--e, 15px) * 2) calc(100% - 10px) no-repeat,
+  linear-gradient(180deg, rgba(25,0,5,.42), rgba(25,0,5,.12) 45%, transparent) center bottom 5px/calc(100% - var(--e, 15px) * 2) 5px no-repeat,
+  linear-gradient(90deg, transparent calc(var(--e, 15px) - 5px), rgba(25,0,5,.12) calc(var(--e, 15px) - 2px), rgba(25,0,5,.42) var(--e, 15px), transparent var(--e, 15px), transparent calc(100% - var(--e, 15px)), rgba(25,0,5,.42) calc(100% - var(--e, 15px)), rgba(25,0,5,.12) calc(100% - var(--e, 15px) + 2px), transparent calc(100% - var(--e, 15px) + 5px)) 0 0/100% calc(100% - 10px) no-repeat,
+  #b40c26 var(--redbgsym) center top/auto 1080px repeat-y; }
 .paperbg .px { mix-blend-mode:multiply; } /* 종이 질감이 비쳐 보이게 */
 .snow { width:15px; height:15px; background-image:var(--snow); }
 .tree { background-image:var(--tree); }
@@ -924,6 +924,8 @@ s = current === 's5' ? Math.min(vw / 390, 1.25) : Math.min(vw / 390, vh / 844); 
 layoutScreen(current, 0);
 }
 document.documentElement.classList.toggle('dark', current === 's3');
+document.documentElement.style.setProperty('--s', s);
+{ const g = Math.max(0, (vw - 390 * s) / 2), want15 = 15 * vw / 390; document.documentElement.style.setProperty('--e', Math.max(2, (want15 - g) / s).toFixed(2) + 'px'); }
 board.style.transform = `scale(${s})`;
 board.style.height = H + 'px';
 $(current).style.height = H + 'px';
