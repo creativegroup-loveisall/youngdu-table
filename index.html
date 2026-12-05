@@ -768,7 +768,7 @@ if (A.illust) $('illust').src = A.illust;
 if (A.title) $('titleimg').src = A.title;
 /* ---------------- 상태 ---------------- */
 const state = { cuts: [], picked: 0, signature: null, thermal: false };
-const TOTAL_CUTS = 2;
+const TOTAL_CUTS = 3;
 /* ---------------- 화면 맞춤 ---------------- */
 const stage = $('stage'), holder = $('holder'), board = $('board');
 let current = 's1';
@@ -1011,7 +1011,7 @@ for (let i = 0; i < TOTAL_CUTS; i++) {
 const d = document.createElement('div');
 const done = !!state.cuts[i];
 d.className = 'cut ' + (done ? 'done' : i === state.cuts.length ? 'now' : 'wait');
-d.style.left = i * 176 + 'px'; d.style.width = '166px';
+d.style.left = i * 117 + 'px'; d.style.width = '108px';
 if (done) d.style.backgroundImage = `url(${state.cuts[i].thumb})`;
 d.innerHTML = `<span class="mono">0${i + 1}</span>`;
 box.appendChild(d);
@@ -1112,19 +1112,19 @@ const RW = 288;
 const STORY_H = 390 * 16 / 9;                          // 693.3 — 화면 속 스토리 영역 = 저장 이미지(1080×1920)
 const PAPER_BAND = { y: 752, h: 30 };                  // 이어 붙일 깨끗한 종이 구간 (원본 기준)
 const SHIFT = 10;                                      // 원본 내용(가운데 133)을 종이 가운데(143)로 옮김
-const GRID = { x: 12 + SHIFT, w: 242, cellH: 160, gap: 5, pad: 3 };   // 점선·글자 폭에 맞춤
+const GRID = { x: 12 + SHIFT, w: 242, cellH: 133, gap: 5, pad: 3 };   // 점선·글자 폭에 맞춤
 const EDGE = { l: 4.5, r: 282 };                       // 영수증 양옆을 곧게 자르는 위치
 const SEGS = [                                         // [원본 시작, 원본 끝] 또는 { paper: 높이 }
-{ paper: 26, header: true }, // 맨 위: 영 수 증 · [고객용] · 번호 (실제 영수증 고증)
-{ src: [40, 130], scale: 0.72 }, // 일러스트 (72% 크기로 가운데)
-[145, 204],      // @yongdutable + 문구 + 주소·전화 (+ 사업자 줄 자리)
+{ paper: 22, header: true }, // 맨 위: 영 수 증 · [고객용] · 번호 (실제 영수증 고증)
+{ src: [40, 130], scale: 0.5 }, // 일러스트 (72% 크기로 가운데)
+[145, 199],      // @yongdutable + 문구 + 주소·전화 (+ 사업자 줄 자리)
 [204, 300],      // 점선 + CHRISTMAS PHOTO RECEIPT + DATE·TIME·TABLE·GUESTS
 [303, 312],      // 점선
 { paper: GRID.pad * 2 + GRID.cellH * TOTAL_CUTS + GRID.gap * (TOTAL_CUTS - 1), photos: true },
 [524, 534],      // 점선
 [539, 600],      // 메뉴 4줄
 [606, 640],      // 점선 + TOTAL
-{ paper: 10 },   // 서명이 TOTAL 을 덮지 않게 여백
+{ paper: 4 },   // 서명이 TOTAL 을 덮지 않게 여백
 [760, 811],      // 서명 줄 + SIGNATURE
 [850, 930],      // 바코드 + 안내 문구 + 원래의 찢어진 아래 끝
 ];
@@ -1132,7 +1132,7 @@ let RH = 0; const MAP = [];                            // 원본 y → 새 y 변
 SEGS.forEach((g) => { const h = Array.isArray(g) ? g[1] - g[0] : g.src ? Math.round((g.src[1] - g.src[0]) * g.scale) : g.paper; MAP.push({ g, y: RH, h }); RH += h; });
 const toY = (srcY) => { const m = MAP.find((m) => Array.isArray(m.g) && srcY >= m.g[0] && srcY < m.g[1]); return m ? m.y + srcY - m.g[0] : null; };
 const PHOTO_Y = MAP.find((m) => m.g.photos).y + GRID.pad;
-const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 166, maxHeight: 42, rotation: -3, strokeWidth: 5 }; // SIGNATURE 라인 위
+const SIGN = { centerX: 133 + SHIFT, bottom: toY(792), width: 210, maxHeight: 74, rotation: -3, strokeWidth: 5 }; // TOTAL [LOVE] 줄을 덮어도 되게 크게 // SIGNATURE 라인 위
 document.documentElement.style.setProperty('--rh', RH + 'px');
 // 프린터+영수증을 스토리 안에서 최대한 크게: 위 16px, 아래 10px 여백
 const PRINT_TOP = 16, PRINT_BOTTOM = 10;
@@ -1374,8 +1374,12 @@ const src = $('receipt'), rk = src.width / RW;
 const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
 const cx2 = cut.getContext('2d'); cx2.drawImage(src, 0, 0);
 // 위아래 끝은 커터로 자른 것처럼 곧게 (찢어진 모양 없음)
-const M = 17, MAXW = 289.8, sc = Math.min(MAXW / RW, (H - M * 2) / RH); // 위아래 여백을 똑같이 17px
-const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - rh) / 2;
+// 종이가 실제로 보이는 위·아래 끝을 찾아서(투명한 찢어진 끝 제외) 보이는 여백을 위아래 똑같이
+const colA = cx2.getImageData(Math.floor(cut.width / 2), 0, 1, cut.height).data;
+let top = 0, bot = cut.height - 1; while (top < bot && colA[top * 4 + 3] < 40) top++; while (bot > top && colA[bot * 4 + 3] < 40) bot--;
+const vTop = top / rk, VH = (bot + 1 - top) / rk;
+const M = 8, MAXW = 289.8, sc = Math.min(MAXW / RW, (H - M * 2) / VH);
+const rw = RW * sc, rh = RH * sc, rx = (W - rw) / 2, ry = (H - VH * sc) / 2 - vTop * sc;
 x.save(); x.shadowColor = 'rgba(40,0,8,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 4;
 x.drawImage(cut, rx, ry, rw, rh); x.restore();
 return new Promise((res) => c.toBlob(res, 'image/png'));
