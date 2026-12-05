@@ -309,7 +309,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <div class="actions" id="actions">
 <button class="btn ghost" style="left:0;top:22px;width:108px" id="save">이미지 저장</button>
 <button class="btn solid" style="left:116px;top:22px;width:218px" id="share">스토리에 공유하기&nbsp;→</button>
-<div class="links"><button data-go="s3" id="again">↺ 다시 찍기</button><span class="sep">·</span><button data-go="s1" id="home">⌂ 처음으로</button></div>
+<div class="links"><button data-go="s3" id="again">↺ 다시 찍기</button><span class="sep">·</span><button data-go="s1" id="home">⌂ 처음으로</button><span class="sep">·</span><button id="sharesite">↗ 친구에게 알려주기</button></div>
 </div>
 </div>
 </section>
@@ -1488,6 +1488,13 @@ if (inApp) t2.innerHTML = '지금은 인스타·카톡 안의 브라우저라 �
 }
 $('storyclose').onclick = () => $('storysheet').classList.remove('on');
 $('storyopen').onclick = () => openStoryCamera();
+// 사이트 링크 공유: 다른 사람도 찍어 볼 수 있게 (공유창, 안 되면 링크 복사)
+$('sharesite').onclick = async () => {
+const url = location.origin + location.pathname, text = '식사를 영수증으로 계산해 주는 크리스마스 사진관. 같이 찍어 봐요!';
+try { if (navigator.share) { await navigator.share({ title: '용두 사진관', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요'); }
+catch { prompt('이 링크를 복사해 보내 주세요', url); }
+};
 $('share').onclick = async () => {
 if (!storyBlob) { toast('이미지를 준비하고 있어요. 1초 뒤 다시 눌러 주세요'); prepareStory(); return; } // 기다렸다 공유하면 iOS가 공유창을 막아요
 const blob = storyBlob;
