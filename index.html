@@ -545,7 +545,8 @@ _down(e) {
 if (e.button > 0) return;
 e.preventDefault();
 try { this.canvas.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
-this.current = [this._pt(e)];
+const p0 = this._pt(e);
+this.current = [p0]; this._sm = { x: p0.x, y: p0.y }; this._raw = p0;
 this.strokes.push(this.current);
 this._redraw();
 }
@@ -554,17 +555,30 @@ if (!this.current) return;
 e.preventDefault();
 const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
 for (const ev of list.length ? list : [e]) {
-const p = this._pt(ev);
+const raw = this._pt(ev); this._raw = raw;
+// 손떨림 보정(일러스트 '매끄럽게'처럼): 펜 끝이 손가락을 살짝 늦게 따라와서 떨림이 걸러져요
+const K = 0.38;
+this._sm.x += (raw.x - this._sm.x) * K; this._sm.y += (raw.y - this._sm.y) * K;
+const p = { x: this._sm.x, y: this._sm.y, t: raw.t, p: raw.p };
 const last = this.current[this.current.length - 1];
 const dx = (p.x - last.x) * this.w;
 const dy = (p.y - last.y) * this.h;
-if (dx * dx + dy * dy < 0.6) continue; // 너무 촘촘한 점 제거
+if (dx * dx + dy * dy < 2.2) continue; // 너무 촘촘한 점 제거
 this.current.push(p);
 }
 this._redraw();
 }
 _up() {
 if (!this.current) return;
+const c = this.current, r = this._raw, l = c[c.length - 1];
+if (r && l && c.length > 1) { for (let k = 1; k <= 3; k++) c.push({ x: l.x + (r.x - l.x) * k / 3, y: l.y + (r.y - l.y) * k / 3, t: l.t + k * 8, p: r.p }); } // 손을 뗀 곳까지 끝을 이어 줘요
+if (c.length > 3) { // 곡선을 한 번 더 부드럽게 (양 끝은 그대로)
+const out = [c[0]];
+for (let i = 0; i < c.length - 1; i++) { const a = c[i], b = c[i + 1];
+out.push({ x: a.x * .75 + b.x * .25, y: a.y * .75 + b.y * .25, t: a.t * .75 + b.t * .25, p: a.p }, { x: a.x * .25 + b.x * .75, y: a.y * .25 + b.y * .75, t: a.t * .25 + b.t * .75, p: b.p }); }
+out.push(c[c.length - 1]); c.splice(0, c.length, ...out);
+}
+this._redraw();
 this.current = null;
 this._emit();
 }
