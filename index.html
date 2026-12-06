@@ -1613,7 +1613,13 @@ if (!inApp) return;
 const here = location.href;
 if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
 if (isAndroid) { location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
-// 아이폰 인스타 안에서는 안내 띠 없이 그대로 진행 (공유 시 저장 안내 화면으로 이어짐)
+// 아이폰 인스타·페북: 사파리로 조용히 한 번만 시도 (막히면 아무 일 없이 그대로 진행)
+try {
+if (/Instagram|FBAN|FBAV/i.test(UA) && !sessionStorage.getItem('yd_safari_try')) {
+sessionStorage.setItem('yd_safari_try', '1');
+setTimeout(() => { location.href = 'x-safari-' + here; }, 300);
+}
+} catch (e) {}
 })();
 function openStoryCamera() {
 const t = Date.now();
