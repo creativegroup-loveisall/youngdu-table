@@ -1599,9 +1599,7 @@ if (!inApp) return;
 const here = location.href;
 if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
 if (isAndroid) { location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
-const b = document.createElement('div'); b.className = 'inappbar';
-b.innerHTML = '인스타 스토리로 바로 보내려면 <b>오른쪽 위 ··· → 외부 브라우저에서 열기</b>';
-b.onclick = () => b.remove(); document.body.appendChild(b);
+// 아이폰 인스타 안에서는 안내 띠 없이 그대로 진행 (공유 시 저장 안내 화면으로 이어짐)
 })();
 function openStoryCamera() {
 const t = Date.now();
