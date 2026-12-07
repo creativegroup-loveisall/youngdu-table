@@ -179,7 +179,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #s3 .mode button.on { background:#fff; color:#141414; font-weight:700; }
 #s3 .foot { left:0; width:390px; top:778px; text-align:center; font-size:10px; color:#8a8a8a; }
 #s3 .privacy { left:0; width:390px; top:796px; text-align:center; font-size:10.5px; line-height:14px; }
-#s3 .privacy.rprint { color:#8a8a8a !important; transform-origin:center; text-shadow:none; } /* 영수증 인쇄 글씨체 */
+#s3 .privacy.rprint { color:#8a8a8a !important; opacity:.45; transform-origin:center; text-shadow:none; } /* 영수증 인쇄 글씨체 */
 /* 04 */
 .preview { left:28px; top:170px; width:334px; height:250px; background:#ddd center/cover no-repeat; outline:3px solid var(--red); outline-offset:0; }
 .badge { left:40px; top:182px; height:23px; padding:0 8px; background:var(--red); color:#fff; font-size:10px; line-height:23px; }
@@ -1226,7 +1226,7 @@ stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user'
 if (current !== 's3') { stopCamera(); return; }
 video.controls = false; video.disablePictureInPicture = true; video.onplaying = () => video.classList.add('live');
 video.srcObject = stream; await video.play().catch(() => {});
-camOK = true; $('vflabel').style.display = 'block'; $('vflabel').textContent = 'LOVE IS ALL';
+camOK = true; $('vflabel').style.display = 'none'; $('vflabel').textContent = '';
 $('guide').textContent = '사랑하는 이와 꼭 붙어 주세요';
 } catch (e) {
 camOK = false;
