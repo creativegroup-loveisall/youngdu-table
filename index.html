@@ -1041,10 +1041,17 @@ const fade = (to, ms = 1500) => { clearInterval(fadeT); const from = a.volume, t
 const paint = () => { btn.classList.toggle('off', !on); btn.style.display = started ? 'flex' : 'none'; };
 btn.onclick = () => { on = !on; if (on) { a.play().catch(() => {}); fade(target, 800); } else fade(0, 400); paint(); };
 return {
-start() { if (started) return; started = true; a.volume = 0; a.play().then(() => { paint(); fade(target, 2500); }).catch(() => { started = false; }); },
+start() { if (started || document.visibilityState === 'hidden') return;
+if (window.__ydEscape && Date.now() - window.__ydEscape < 2500) { setTimeout(() => this.start(), 2600 - (Date.now() - window.__ydEscape)); return; } // 외부 브라우저로 넘어가는 중이면 여기선 재생하지 않음 (두 곳에서 겹쳐 나오지 않게)
+started = true; a.volume = 0; a.play().then(() => { paint(); fade(target, 2500); }).catch(() => { started = false; }); },
 level(v) { target = v; if (on && started) fade(v, 900); },
+pause() { clearInterval(fadeT); a.pause(); },
+resume() { if (on && started) { a.play().catch(() => {}); fade(target, 800); } },
 };
 })();
+// 다른 앱·브라우저로 넘어가면 멈추고, 돌아오면 이어서 (인스타 창과 사파리에서 겹쳐 나오지 않게)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') BGM.pause(); else BGM.resume(); });
+window.addEventListener('pagehide', () => BGM.pause());
 // 랜딩과 동시에 재생 시도 → 브라우저가 막으면 화면 첫 터치/스크롤 순간 바로 시작
 BGM.start();
 ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach((ev) => window.addEventListener(ev, () => BGM.start(), { passive: true, capture: true }));
@@ -1631,13 +1638,13 @@ const inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\//i.test(UA);
 (function escapeInApp() {
 if (!inApp) return;
 const here = location.href;
-if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
-if (isAndroid) { location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+if (/KAKAOTALK/i.test(UA)) { window.__ydEscape = Date.now(); location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
+if (isAndroid) { window.__ydEscape = Date.now(); location.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
 // 아이폰 인스타·페북: 사파리로 조용히 한 번만 시도 (막히면 아무 일 없이 그대로 진행)
 try {
 if (/Instagram|FBAN|FBAV/i.test(UA) && !sessionStorage.getItem('yd_safari_try')) {
 sessionStorage.setItem('yd_safari_try', '1');
-setTimeout(() => { location.href = 'x-safari-' + here; }, 300);
+window.__ydEscape = Date.now(); setTimeout(() => { location.href = 'x-safari-' + here; }, 300);
 }
 } catch (e) {}
 })();
