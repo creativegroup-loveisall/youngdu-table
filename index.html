@@ -177,7 +177,9 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 #s3 .mode { left:262px; top:665px; height:30px; display:flex; border:1px solid #5a5a5a; border-radius:15px; overflow:hidden; }
 #s3 .mode button { width:46px; border:0; background:none; color:#8a8a8a; font:400 12px "Noto Sans KR", sans-serif; cursor:pointer; padding:0; }
 #s3 .mode button.on { background:#fff; color:#141414; font-weight:700; }
-#s3 .foot { left:0; width:390px; top:790px; text-align:center; font-size:10px; color:#8a8a8a; }
+#s3 .foot { left:0; width:390px; top:778px; text-align:center; font-size:10px; color:#8a8a8a; }
+#s3 .privacy { left:0; width:390px; top:796px; text-align:center; font-size:10.5px; line-height:14px; }
+#s3 .privacy.rprint { color:#8a8a8a !important; transform-origin:center; text-shadow:none; } /* 영수증 인쇄 글씨체 */
 /* 04 */
 .preview { left:28px; top:170px; width:334px; height:250px; background:#ddd center/cover no-repeat; outline:3px solid var(--red); outline-offset:0; }
 .badge { left:40px; top:182px; height:23px; padding:0 8px; background:var(--red); color:#fff; font-size:10px; line-height:23px; }
@@ -352,6 +354,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <i class="px tree" style="left:24px;top:770px;width:33px;height:42px"></i>
 <i class="px tree" style="left:333px;top:770px;width:33px;height:42px"></i>
 <div class="abs foot dot">@YONGDUTABLE</div>
+<div class="abs privacy rprint">*이용자가 촬영한 사진을 저장하거나 수집하지 않습니다.</div>
 </section>
 <!-- 04 사진 고르기 -->
 <section class="screen paperbg" id="s4">
@@ -387,7 +390,7 @@ h1.title { position:absolute; left:28px; top:72px; margin:0; font:900 30px/36px 
 <div class="actions" id="actions">
 <button class="btn ghost" style="left:0;top:22px;width:108px" id="save" hidden>이미지 저장</button>
 <button class="btn solid" style="left:0;top:10px;width:334px;height:54px" id="share">저장하고 스토리에 올리기&nbsp;→</button>
-<div class="links"><div class="row2"><button data-go="s3" id="again" class="ic" aria-label="다시 찍기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button><button id="sharesite">↗ 공유하기</button><a class="ic" href="https://www.instagram.com/yongdutable/" target="_blank" rel="noopener" aria-label="용두식탁 인스타그램"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a></div><button data-go="s1" id="home" hidden>처음으로</button><div class="foot2"><button type="button" class="legalbtn" id="legalbtn">ⓒ 저작권 안내</button></div></div>
+<div class="links"><div class="row2"><button data-go="s3" id="again" class="ic" aria-label="다시 찍기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button><button id="sharesite">↗ 주변에 선물하기</button><a class="ic" href="https://www.instagram.com/yongdutable/" target="_blank" rel="noopener" aria-label="용두식탁 인스타그램"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a></div><button data-go="s1" id="home" hidden>처음으로</button><div class="foot2"><button type="button" class="legalbtn" id="legalbtn">ⓒ 저작권 안내</button></div></div>
 </div>
 </div>
 </section>
